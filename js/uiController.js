@@ -1,7 +1,7 @@
 /**
  * @file uiController.js — Controles, tarjetas de resumen y tabla de valores.
  *
- * Responsable: Camilo Sepúlveda — rama `feat/ui-charts`
+ * Responsable: Camilo Sepúlveda — ámbitos `ui` y `chart` (push directo a `dev`)
  *
  * Reglas del módulo:
  *  - NO importa mathEngine ni calcula fórmulas: recibe resultados desde main.js.
@@ -47,16 +47,133 @@ export const SELECTORES = Object.freeze({
 // Inicialización y lectura de controles
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Parámetros en el orden de LIMITES (P, r, M, t). @type {Array<keyof Parametros>} */
+const PARAMETROS = /** @type {Array<keyof Parametros>} */ (Object.keys(LIMITES));
+
+/**
+ * Factor de presentación: valor en la UI = valor del motor × escala.
+ * Solo la tasa cambia de unidad (decimal → %); el resto se muestra igual que en el motor.
+ */
+const ESCALA_UI = Object.freeze({ P: 1, r: 100, M: 1, t: 1 });
+
+/** Callbacks de main.js, guardados por inicializarUI. @type {ManejadoresUI | null} */
+let manejadoresUI = null;
+
+/** true mientras hay una notificación agendada para el próximo cuadro de animación. */
+let notificacionPendiente = false;
+
+/**
+ * Convierte un valor del motor a la unidad de la UI (r: 0.05 → 5).
+ * toPrecision(12) solo limpia el ruido binario (0.2 × 100 = 20.000000000000004 → 20); no redondea resultados.
+ *
+ * @param {keyof Parametros} param
+ * @param {number} valor Valor en unidades del motor.
+ * @returns {number}
+ */
+function aUnidadUI(param, valor) {
+  return Number((valor * ESCALA_UI[param]).toPrecision(12));
+}
+
+/**
+ * Convierte un valor de la UI a la unidad del motor (r: 5 → 0.05).
+ *
+ * @param {keyof Parametros} param
+ * @param {number} valor Valor tal como lo muestra el control.
+ * @returns {number}
+ */
+function aUnidadMotor(param, valor) {
+  return Number((valor / ESCALA_UI[param]).toPrecision(12));
+}
+
+/**
+ * Slider e input numérico de un parámetro (contrato DOM: data-param).
+ *
+ * @param {keyof Parametros} param
+ * @returns {{ rango: HTMLInputElement, numero: HTMLInputElement }}
+ */
+function controlesDe(param) {
+  return {
+    rango: /** @type {HTMLInputElement} */ (document.querySelector(SELECTORES.rango(param))),
+    numero: /** @type {HTMLInputElement} */ (document.querySelector(SELECTORES.numero(param))),
+  };
+}
+
+/**
+ * Texto que lee un lector de pantalla para el valor de un slider (aria-valuetext, AUDITORIA · A-16).
+ *
+ * @param {keyof Parametros} param
+ * @param {number} valor Valor en unidades del motor.
+ * @returns {string} Ej.: '$1.000.000', '5,00 %', '10 años'.
+ */
+function textoAccesible(param, valor) {
+  if (param === 'r') return formatearPorcentaje(valor, 2);
+  if (param === 't') return formatearAnios(valor, 0);
+  return formatearCLP(valor);
+}
+
+/**
+ * Avisa a main.js que cambiaron los parámetros, como máximo una vez por cuadro de animación.
+ * Así, arrastrar un slider no dispara decenas de simulaciones por segundo.
+ * @returns {void}
+ */
+function notificarCambioParametros() {
+  if (notificacionPendiente || !manejadoresUI) return;
+  notificacionPendiente = true;
+  requestAnimationFrame(() => {
+    notificacionPendiente = false;
+    manejadoresUI?.alCambiarParametros(leerParametros());
+  });
+}
+
 /**
  * Configura los controles y registra los eventos DOM (ver encabezado del archivo).
+ * Deja en los controles PARAMETROS_INICIALES; el primer cálculo lo pide main.js.
  *
  * @param {ManejadoresUI} manejadores Callbacks entregados por main.js.
  * @returns {void}
  */
 export function inicializarUI(manejadores) {
-  // TODO: [Camilo Sepúlveda] aplicarLimites(); establecerParametros(PARAMETROS_INICIALES);
-  // TODO: [Camilo Sepúlveda] Registrar los 5 eventos del encabezado y llamar a manejadores.* con datos válidos.
-  throw new NoImplementadoError('uiController.inicializarUI');
+  manejadoresUI = manejadores;
+  aplicarLimites();
+  establecerParametros(PARAMETROS_INICIALES);
+
+  const formulario = /** @type {HTMLFormElement} */ (document.querySelector(SELECTORES.formulario));
+  formulario.addEventListener('submit', (evento) => evento.preventDefault());
+
+  // Delegación: un listener para los 4 sliders y otro para los 4 inputs numéricos.
+  formulario.addEventListener('input', (evento) => {
+    const control = evento.target;
+    if (!(control instanceof HTMLInputElement) || control.type !== 'range') return;
+    const param = /** @type {keyof Parametros | undefined} */ (control.dataset.param);
+    if (!param || !(param in LIMITES)) return;
+
+    controlesDe(param).numero.value = control.value;
+    control.setAttribute('aria-valuetext', textoAccesible(param, aUnidadMotor(param, control.valueAsNumber)));
+    notificarCambioParametros();
+  });
+
+  formulario.addEventListener('change', (evento) => {
+    const control = evento.target;
+    if (!(control instanceof HTMLInputElement) || control.type !== 'number' || !control.dataset.param) return;
+
+    establecerParametros(leerParametros()); // limita al rango, corrige vacíos y sincroniza el slider
+    notificarCambioParametros();
+  });
+
+  document.querySelector(SELECTORES.restablecer)?.addEventListener('click', () => {
+    establecerParametros(PARAMETROS_INICIALES);
+    notificarCambioParametros();
+  });
+
+  const modosValidos = Object.values(MODOS_TABLA);
+  for (const opcion of document.querySelectorAll(SELECTORES.modoTabla)) {
+    opcion.addEventListener('change', () => {
+      const input = /** @type {HTMLInputElement} */ (opcion);
+      if (input.checked && modosValidos.includes(input.value)) {
+        manejadoresUI?.alCambiarModoTabla(/** @type {ModoTabla} */ (input.value));
+      }
+    });
+  }
 }
 
 /**
@@ -65,31 +182,52 @@ export function inicializarUI(manejadores) {
  * @returns {void}
  */
 function aplicarLimites() {
-  // TODO: [Camilo Sepúlveda] Recorrer Object.entries(LIMITES).
-  throw new NoImplementadoError('uiController.aplicarLimites');
+  for (const param of PARAMETROS) {
+    const { min, max, paso } = LIMITES[param];
+    for (const control of Object.values(controlesDe(param))) {
+      control.min = String(aUnidadUI(param, min));
+      control.max = String(aUnidadUI(param, max));
+      control.step = String(aUnidadUI(param, paso));
+    }
+  }
 }
 
 /**
  * Lee los controles y devuelve parámetros en UNIDADES DEL MOTOR.
+ * - Fuente de verdad: el input numérico (permite valores entre pasos del slider, ej. $1.234.567).
+ *   Si está vacío o inválido, se usa el valor del slider.
  * - r: el control muestra %, se devuelve decimal (5 → 0.05).
  * - Valores fuera de rango se limitan a LIMITES; t se redondea a entero.
  *
  * @returns {Parametros}
  */
 export function leerParametros() {
-  // TODO: [Camilo Sepúlveda] Leer valueAsNumber de cada input numérico y normalizar.
-  throw new NoImplementadoError('uiController.leerParametros');
+  const parametros = /** @type {Parametros} */ ({});
+  for (const param of PARAMETROS) {
+    const { rango, numero } = controlesDe(param);
+    const valorUI = Number.isFinite(numero.valueAsNumber) ? numero.valueAsNumber : rango.valueAsNumber;
+    const { min, max } = LIMITES[param];
+    const valor = Math.min(max, Math.max(min, aUnidadMotor(param, valorUI)));
+    parametros[param] = param === 't' ? Math.round(valor) : valor;
+  }
+  return parametros;
 }
 
 /**
- * Escribe parámetros (unidades del motor) en sliders e inputs numéricos sincronizados.
+ * Escribe parámetros (unidades del motor) en sliders e inputs numéricos sincronizados,
+ * y actualiza el aria-valuetext de cada slider con el valor formateado.
  *
  * @param {Parametros} parametros
  * @returns {void}
  */
 export function establecerParametros(parametros) {
-  // TODO: [Camilo Sepúlveda] Asignar value a ambos controles de cada parámetro (r × 100).
-  throw new NoImplementadoError('uiController.establecerParametros');
+  for (const param of PARAMETROS) {
+    const { rango, numero } = controlesDe(param);
+    const valorUI = String(aUnidadUI(param, parametros[param]));
+    numero.value = valorUI;
+    rango.value = valorUI;
+    rango.setAttribute('aria-valuetext', textoAccesible(param, parametros[param]));
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -188,18 +326,50 @@ export function mostrarError(mensaje) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Formateadores (únicos puntos de redondeo de la app)
+//  - Decimales fijos: mínimo = máximo (AUDITORIA · A-14), así '$1.647.009,50' no queda como '…,5'.
+//  - useGrouping 'always': punto de miles también en 4 cifras ('$5.000') en cualquier navegador.
+//  - Unidad separada con espacio no separable (U+00A0): '13,94 %' y '13,9 años' no se cortan en dos líneas.
 // ─────────────────────────────────────────────────────────────────────────────
+
+/** Espacio no separable entre el número y su unidad. */
+const ESPACIO_FIJO = ' ';
+
+/** Caché de Intl.NumberFormat: crearlos es costoso y la tabla formatea cientos de celdas. */
+const formateadores = new Map();
+
+/**
+ * Devuelve (y guarda) un Intl.NumberFormat 'es-CL' para la configuración pedida.
+ *
+ * @param {'moneda' | 'numero'} tipo
+ * @param {number} decimales Entero ≥ 0.
+ * @returns {Intl.NumberFormat}
+ */
+function formateador(tipo, decimales) {
+  const clave = `${tipo}:${decimales}`;
+  if (!formateadores.has(clave)) {
+    formateadores.set(
+      clave,
+      new Intl.NumberFormat(FORMATO.locale, {
+        ...(tipo === 'moneda' ? { style: 'currency', currency: FORMATO.moneda } : {}),
+        minimumFractionDigits: decimales,
+        maximumFractionDigits: decimales,
+        useGrouping: 'always',
+      }),
+    );
+  }
+  return formateadores.get(clave);
+}
 
 /**
  * Formatea un monto en pesos chilenos.
  *
  * @param {number} valor Monto en CLP.
  * @param {number} [decimales=0] 0 en tarjetas/tabla; 2 para comparar con los casos de la Etapa 2.
- * @returns {string} Ej.: 1647009.4977 → '$1.647.009' (o '$1.647.009,50' con 2 decimales).
+ * @returns {string} Ej.: 1647009.4977 → '$1.647.009' (o '$1.647.009,50' con 2 decimales). '—' si no es finito.
  */
 export function formatearCLP(valor, decimales = 0) {
-  // TODO: [Camilo Sepúlveda] new Intl.NumberFormat(FORMATO.locale, { style: 'currency', currency: FORMATO.moneda, ... })
-  throw new NoImplementadoError('uiController.formatearCLP');
+  if (!Number.isFinite(valor)) return '—';
+  return formateador('moneda', decimales).format(valor);
 }
 
 /**
@@ -207,11 +377,11 @@ export function formatearCLP(valor, decimales = 0) {
  *
  * @param {number} tasa Decimal, ej. 0.139433.
  * @param {number} [decimales=2]
- * @returns {string} Ej.: '13,94 %'.
+ * @returns {string} Ej.: 0.139433 → '13,94 %' (con espacio no separable). '—' si no es finita.
  */
 export function formatearPorcentaje(tasa, decimales = 2) {
-  // TODO: [Camilo Sepúlveda] Intl.NumberFormat con style: 'percent'.
-  throw new NoImplementadoError('uiController.formatearPorcentaje');
+  if (!Number.isFinite(tasa)) return '—';
+  return `${formateador('numero', decimales).format(tasa * 100)}${ESPACIO_FIJO}%`;
 }
 
 /**
@@ -219,9 +389,10 @@ export function formatearPorcentaje(tasa, decimales = 2) {
  *
  * @param {number} anios Puede ser Infinity (tasa 0 %).
  * @param {number} [decimales=1]
- * @returns {string} Ej.: 13.8918 → '13,9 años'; Infinity → 'No se duplica'.
+ * @returns {string} Ej.: 13.8918 → '13,9 años'; 1 con 0 decimales → '1 año'; Infinity → 'No se duplica'.
  */
 export function formatearAnios(anios, decimales = 1) {
-  // TODO: [Camilo Sepúlveda] Manejar Number.isFinite(anios) === false.
-  throw new NoImplementadoError('uiController.formatearAnios');
+  if (!Number.isFinite(anios)) return 'No se duplica';
+  const unidad = decimales === 0 && Math.round(anios) === 1 ? 'año' : 'años';
+  return `${formateador('numero', decimales).format(anios)}${ESPACIO_FIJO}${unidad}`;
 }

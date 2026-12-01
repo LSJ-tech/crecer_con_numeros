@@ -1,7 +1,7 @@
 /**
  * @file chartManager.js — Gráfico comparativo de dos curvas (Chart.js vía CDN).
  *
- * Responsable: Camilo Sepúlveda — rama `feat/ui-charts`
+ * Responsable: Camilo Sepúlveda — ámbitos `ui` y `chart` (push directo a `dev`)
  *
  * Dependencia externa: Chart.js 4.4.1 cargado en index.html como script clásico
  * con `defer`, por lo que está disponible como `window.Chart` antes de main.js.

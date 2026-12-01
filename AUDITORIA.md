@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-11-30 · Camilo: SRI de Chart.js aplicado (A-11 resuelto) y textos de `content.js` visibles en la página (A-09) |
+| **Última actualización** | 2026-11-30 · Camilo: diseño completo (`styles.css`), controles sincronizados y formateadores (A-14 resuelto, A-16 parcial) |
 | **Versión auditada** | `v0.1.0` (andamiaje, commit `c03f153`) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -76,9 +76,9 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-11 | 🟠 | Seguridad | Chart.js se carga desde el CDN sin `integrity` (SRI) | Camilo | ✅ Resuelto · 2026-11-30 |
 | A-12 | 🟠 | Repo | No había CI que corriera las pruebas | Los 4 | ✅ Resuelto · 2026-11-20 · PR #2 |
 | A-13 | 🟠 | Repo | GitHub Pages no está activado (el README promete la URL) | Logan | ✅ Resuelto · 2026-11-20 |
-| A-14 | 🟡 | UI | Detalles de `Intl.NumberFormat` en los formateadores | Camilo | Pendiente |
+| A-14 | 🟡 | UI | Detalles de `Intl.NumberFormat` en los formateadores | Camilo | ✅ Resuelto · 2026-11-30 |
 | A-15 | 🟡 | UI | La tabla mensual llega a 481 filas con 40 años | Camilo | Pendiente |
-| A-16 | 🟡 | UI | El slider de capital tiene 10.000 posiciones y le falta `aria-valuetext` | Camilo | Pendiente |
+| A-16 | 🟡 | UI | El slider de capital tiene 10.000 posiciones y le falta `aria-valuetext` | Camilo | 🟨 Parcial |
 | A-17 | 🟡 | UI | Los colores del gráfico no cambian si el sistema cambia de tema | Camilo | Pendiente |
 | A-18 | 🟡 | Docs | Citas APA: referencias sin cita en el texto y años sin a/b | Logan | ✅ Resuelto · 2026-11-20 |
 | A-19 | 🟡 | Docs | `TODO` del README: curso, institución, docente y enlace | Logan | ✅ Resuelto · 2026-11-20 |
@@ -197,6 +197,10 @@ Comprobado en Node 22 con `es-CL`:
 | `percent` con 2 decimales | `13,94%` (sin espacio; el JSDoc dice `13,94 %`) |
 
 - **Solución:** en `formatearCLP(valor, decimales)`, pasar `minimumFractionDigits` y `maximumFractionDigits` iguales a `decimales`. Decidir si se acepta `13,94%` (y corregir el JSDoc) o se inserta un espacio no separable. Lo importante es ser consistente.
+- **Resuelto (2026-11-30):** los tres formateadores de `uiController.js` usan decimales fijos (mínimo = máximo) y `useGrouping: 'always'`, con caché de `Intl.NumberFormat`.
+  - Se eligió el espacio no separable, como en el resto de los textos del proyecto («5 %»): `13,94 %` y `13,9 años`. El número y su unidad nunca quedan en líneas distintas.
+  - Los valores no finitos muestran `—`, y `formatearAnios(Infinity)` muestra «No se duplica».
+  - Comprobado en Node con 13 casos, todos OK: `$1.647.009`, `$1.647.009,50`, `$5.000`, `13,94 %`, `6,95 %`, `13,9 años`, `7,0 años`, `1 año`, `10 años`, `No se duplica`, entre otros.
 
 ### A-15 · Tabla mensual de 481 filas 🟡
 
@@ -206,6 +210,8 @@ Comprobado en Node 22 con `es-CL`:
 
 - **Evidencia:** el rango va de 0 a 100.000.000 con paso 10.000, es decir, 10.000 posiciones, y es difícil de manejar con el mouse o el teclado. Los lectores de pantalla leen «1000000» sin formato.
 - **Solución:** agregar `aria-valuetext` con el monto formateado. Para el paso, discutir en un PR `chore/contracts-*` si el slider usa un paso mayor que el input numérico.
+- **Hecho (2026-11-30):** cada slider actualiza su `aria-valuetext` al moverse y al restablecer (`$1.000.000`, `5,00 %`, `10 años`). Comprobado en Edge. Además, el input numérico acepta valores entre los pasos del slider (ej.: `$1.234.567`).
+- **Falta:** decidir con el grupo si el slider de capital usa un paso mayor. Eso cambia `contracts.js`, así que hay que avisar antes (CONTRIBUTING §5).
 
 ### A-17 · Colores del gráfico y tema 🟡
 
@@ -258,6 +264,7 @@ Comprobado en Node 22 con `es-CL`:
 
 - **Evidencia:** las 14 funciones de `js/mathEngine.js` lanzan `NoImplementadoError`. Mientras eso siga así, todos los casos de Maximiliano quedan en PENDIENTE y Camilo no puede mostrar resultados.
 - **Solución:** entregas pequeñas en el orden de §5 (Gianni), empezando por las que desbloquean más casos.
+- **Nota (2026-11-30):** la interfaz ya llama a `simular()` al cargar y en cada cambio de un control. Mientras el motor no exista, la página muestra el aviso rojo «mathEngine.simular: no implementado todavía» bajo los parámetros. Desaparece solo cuando `simular()` devuelve un resultado.
 
 ### A-25 · Cursiva inválida en las fuentes de la Etapa 2 🟡 · ✅
 
@@ -371,15 +378,17 @@ Puede empezar **ya** con HTML y CSS. Conecta `simular()` cuando el motor esté e
 
 - [x] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1). ✅ 2026-11-30
 - [x] **P1** · Pegar en `index.html:16` la línea con el `integrity` de Chart.js que está en A-11. Ya está verificada, son 2 minutos y cierra la única vulnerabilidad de SonarCloud. ✅ 2026-11-30
-- [ ] **P1** · `styles.css`: tokens, layout, componentes, utilidades y responsive.
-- [ ] **P1** · `uiController.js`:
+- [x] **P1** · `styles.css`: tokens, layout, componentes, utilidades y responsive. ✅ 2026-11-30
+- [x] **P1** · `uiController.js`: ✅ 2026-11-30
   - `renderizarContenido` (desbloquea los textos de Logan) y `mostrarError`. ✅ 2026-11-30 (y `main.js` ya llama a `renderizarContenido` al cargar)
-  - Los formateadores (A-14).
-  - `inicializarUI`, `leerParametros` y `establecerParametros`.
+  - Los formateadores (A-14). ✅ 2026-11-30
+  - `inicializarUI`, `leerParametros` y `establecerParametros`. ✅ 2026-11-30
 - [ ] **P2** · `main.js`: `iniciar`, `recalcular`, `renderizarFilas` y `alCambiarModoTabla` (cuando `simular()` esté en `dev`).
+  - Avance (2026-11-30): `iniciar` (pasos 1, 3 y 4), el paso 1 de `recalcular` (simular y avisar errores) y `alCambiarModoTabla`. Falta el gráfico en `iniciar`, el renderizado en `recalcular` y `renderizarFilas`.
 - [ ] **P2** · `chartManager.js`: `crearGrafico` y `actualizarGrafico`, con colores que respondan al tema (A-17).
 - [ ] **P2** · `renderizarTabla` y `renderizarResumen`, con la vista anual por defecto (A-15).
 - [ ] **P2** · Accesibilidad: anuncio con `aria-live` acotado (A-10), `aria-valuetext` en los sliders (A-16), y el `canvas` y la tabla según SonarCloud (A-26).
+  - Avance (2026-11-30): `aria-valuetext` en los sliders (A-16). Faltan A-10 y A-26.
 - [ ] **P3** · `generarComandosGeoGebra` y verificación de curvas con Maximiliano.
 - [ ] **P3** · Etiquetar «(sin aportes)» las tarjetas de duplicación y tasa (A-09, con Logan).
 
@@ -466,3 +475,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-11-20 | Logan Silva + Claude (Opus 5.5) | Primer análisis de SonarCloud: Quality Gate en verde, 1 vulnerabilidad y 65 *code smells* (61 son `TODO` e imports del andamiaje). A-11 queda con el hash SRI de Chart.js verificado contra npm y jsDelivr, y es tarea P1 de Camilo. Se agrega A-26 (ARIA del `canvas` y de la tabla). SonarCloud se suma al README §6 y a la revisión posterior al push de `AGENTS.md`. | push a `dev` |
 | 2026-11-23 | Logan Silva + Claude (Opus 5.5) | Se agrega `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`: 11 diapositivas en el orden del enunciado de la Etapa 3, notas del orador por integrante, cifras verificadas (§6), mapa TFL sobre la malla oficial de INACAP y 8 referencias APA 7. Se abre A-27 (🔴, parcial) con lo que falta confirmar y la captura real de la app. La presentación de la Etapa 2 queda igual. | push a `dev` |
 | 2026-11-30 | Camilo Sepúlveda + Claude (Opus 5.5) | `index.html` carga Chart.js con `integrity` (SHA-384 recalculado y coincidente), lo que cierra A-11, la única vulnerabilidad de SonarCloud. `uiController.js`: `renderizarContenido` y `mostrarError` implementados. `main.js`: `iniciar()` ya muestra los textos de `content.js`; los pasos 2 a 4 siguen pendientes. Comprobado en Edge: Chart.js carga, los 50 textos y las 6 listas se ven, y no queda ningún `data-content` vacío. A-09 sigue parcial: falta solo el título «(sin aportes)». | push a `dev` |
+| 2026-11-30 | Camilo Sepúlveda + Claude (Opus 5.5) | **Diseño:** `styles.css` completo con tokens claro/oscuro, layout en dos columnas en escritorio (parámetros fijos a la izquierda) y una columna en el celular, tarjetas y modelos con el color de su escenario (azul sin aportes, naranjo con aportes) y supuestos destacados. **Controles:** sliders e inputs sincronizados, límites desde `LIMITES`, valores fuera de rango corregidos, botón restablecer, vista de tabla y `aria-valuetext`. **Formateadores:** CLP, % y años (A-14 resuelto). `main.js` conecta los controles y llama a `simular()`; mientras el motor no exista, se muestra el aviso «no implementado» (A-23). Comprobado: 13/13 formatos en Node, y en Edge los controles, 0 errores de consola y 0 desbordes a 390 px. A-16 parcial. | push a `dev` |

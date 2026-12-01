@@ -1,7 +1,7 @@
 /**
  * @file main.js — Punto de entrada y orquestador (composition root).
  *
- * Responsable: Camilo Sepúlveda (integración) — rama `feat/ui-charts`
+ * Responsable: Camilo Sepúlveda (integración) — ámbitos `ui` y `chart` (push directo a `dev`)
  *
  * Es el ÚNICO módulo que conoce a todos los demás. Los módulos no se importan
  * entre sí (salvo contracts.js), lo que permite trabajar en paralelo sin conflictos:
@@ -48,14 +48,23 @@ const estado = {
  * @returns {void}
  */
 function recalcular(parametros) {
-  // TODO: [Camilo Sepúlveda]
-  //  1. estado.ultimoResultado = simular(parametros)   (try/catch → mostrarError(error.message))
+  // 1. Simular. RangeError (parámetro inválido) o NoImplementadoError (motor aún sin implementar):
+  //    se muestra el aviso y se conserva en pantalla el último resultado válido.
+  let resultado;
+  try {
+    resultado = simular(parametros);
+  } catch (error) {
+    mostrarError(error instanceof Error ? error.message : String(error));
+    return;
+  }
+  estado.ultimoResultado = resultado;
+  mostrarError('');
+
+  // TODO: [Camilo Sepúlveda] Cuando estén implementadas (necesitan simular() en dev):
   //  2. renderizarResumen(resultado.resumen)
   //  3. actualizarGrafico(resultado.serieMensual)
   //  4. renderizarFilas()
   //  5. renderizarComandosGeoGebra(generarComandosGeoGebra(resultado.serieMensual, parametros))
-  //  6. mostrarError('')
-  throw new NoImplementadoError('main.recalcular');
 }
 
 /**
@@ -75,8 +84,8 @@ function renderizarFilas() {
  * @returns {void}
  */
 function alCambiarModoTabla(modo) {
-  // TODO: [Camilo Sepúlveda] estado.modoTabla = modo; renderizarFilas();
-  throw new NoImplementadoError('main.alCambiarModoTabla');
+  estado.modoTabla = modo;
+  if (estado.ultimoResultado) renderizarFilas(); // sin resultado todavía, no hay filas que dibujar
 }
 
 /**
@@ -91,14 +100,17 @@ function iniciar() {
   // TODO: [Camilo Sepúlveda]
   //  2. crearGrafico(document.querySelector('#grafico-saldos'), CONTENIDO.grafico)
   //     (si window.Chart no existe → mostrarError y continuar sin gráfico)
-  //  3. inicializarUI({ alCambiarParametros: recalcular, alCambiarModoTabla })
-  //  4. recalcular(PARAMETROS_INICIALES)
-  throw new NoImplementadoError('main.iniciar (pasos 2 a 4)');
+
+  // 3. Controles: sliders e inputs sincronizados; cada cambio llama a recalcular().
+  inicializarUI({ alCambiarParametros: recalcular, alCambiarModoTabla });
+
+  // 4. Primer cálculo con los valores de ejemplo (Caso D).
+  recalcular(PARAMETROS_INICIALES);
 }
 
 try {
   iniciar();
 } catch (error) {
-  // Mientras haya stubs, la página muestra el HTML estático y avisa en consola.
+  // Si algo falla al arrancar, la página conserva el HTML estático y se avisa en consola.
   console.warn('[Crecer con números] Arranque incompleto:', error instanceof Error ? error.message : error);
 }
