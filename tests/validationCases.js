@@ -1,7 +1,7 @@
 /**
  * @file validationCases.js — Casos de prueba oficiales (Etapa 2) y casos borde.
  *
- * Responsable: Maximiliano Montoya — rama `feat/validation-qa`
+ * Responsable: Maximiliano Montoya — ámbito `qa` (push directo a `dev`)
  *
  * Solo DATOS: cada caso describe qué función del motor llamar y qué valor esperar.
  * El ejecutor es js/validator.js. Los valores esperados vienen de la Tabla 2
@@ -13,6 +13,9 @@
  *
  * Nota Caso D: "Total aportado" = P + M·n = 1.000.000 + 50.000·120 = 7.000.000
  * (los aportes mensuales por sí solos suman 6.000.000).
+ *
+ * Grupo X (casos borde y propiedades): como calcular() debe devolver un número,
+ * las condiciones de sí/no devuelven 1 si se cumplen y 0 si no (esperado 1, tolerancia 0).
  */
 
 /** @typedef {typeof import('../js/mathEngine.js')} MotorCalculo */
@@ -25,12 +28,44 @@
  * @property {(motor: MotorCalculo) => number} calcular Llama a una o más funciones del motor.
  * @property {number} esperado
  * @property {number} tolerancia                 Diferencia absoluta máxima aceptada.
- * @property {'CLP' | 'años' | 'tasa'} unidad
+ * @property {'CLP' | 'años' | 'tasa' | 'cantidad' | 'condición'} unidad
+ *           'cantidad' = largo de una serie; 'condición' = 1 si se cumple, 0 si no.
  * @property {string} fuente
  */
 
 const P = 1_000_000;
 const R = 0.05;
+
+/**
+ * 1 si `accion` lanza RangeError (parámetro inválido) y 0 si no lanza.
+ * Cualquier otro error se relanza: así un NoImplementadoError del stub sigue
+ * saliendo como PENDIENTE y no como FALLA (AUDITORIA · A-08).
+ *
+ * @param {() => unknown} accion
+ * @returns {number}
+ */
+function lanzaRangeError(accion) {
+  try {
+    accion();
+    return 0;
+  } catch (error) {
+    if (error instanceof RangeError) return 1;
+    throw error;
+  }
+}
+
+/**
+ * Mayor diferencia absoluta entre la recurrencia con M = 0 y C(k) = P(1 + i)^k, para k = 0..n.
+ *
+ * @param {MotorCalculo} m
+ * @param {number} n Meses.
+ * @returns {number}
+ */
+function maxDiferenciaRecurrencia(m, n) {
+  const serie = m.serieSaldos(P, R, 0, n);
+  if (serie.length !== n + 1) return Infinity; // largo incorrecto: el caso sale en FALLA
+  return Math.max(...serie.map((saldo, k) => Math.abs(saldo - m.saldoSinAportes(P, R, k))));
+}
 
 /** @type {CasoValidacion[]} */
 export const CASOS = [
@@ -68,12 +103,13 @@ export const CASOS = [
   { id: 'E5', grupo: 'E', descripcion: 'C(12)', calcular: (m) => m.saldoSinAportes(P, R, 12), esperado: 1_051_162, tolerancia: 0.5, unidad: 'CLP', fuente: 'Etapa 2 · P5' },
 
   // ── Grupo X · Casos borde y propiedades ──────────────────────────────────
-  // TODO: [Maximiliano Montoya] Agregar como mínimo:
-  //  - X1: recurrencia con M = 0 coincide con C(k) para k = 0..120 (máx. diferencia ≤ 1e-6).
-  //  - X2: valorFuturoAportes(M, 0, n) === M·n (tasa 0 %, sin división por cero).
-  //  - X3: tiempoDuplicacion(0) === Infinity y regla72(0) === Infinity.
-  //  - X4: simular() con t = 1 entrega serieMensual de largo 13.
-  //  - X5: simular() con t = 0 o P < 0 lanza RangeError (calcular devuelve 1 si lanzó, esperado 1).
-  //  - X6: resumenAnual() de t = 10 entrega 11 filas (año 0..10).
-  //  - X7: tiempo exacto < Regla del 72 para r = 5 % (comparación lado a lado).
+  { id: 'X1', grupo: 'X', descripcion: 'Recurrencia con M = 0 coincide con C(k), k = 0..120 (máx. diferencia)', calcular: (m) => maxDiferenciaRecurrencia(m, 120), esperado: 0, tolerancia: 1e-6, unidad: 'CLP', fuente: 'README §3.2 · verificación interna' },
+  { id: 'X2', grupo: 'X', descripcion: 'Tasa 0 %: S = M·n, sin división por cero', calcular: (m) => m.valorFuturoAportes(50_000, 0, 120), esperado: 6_000_000, tolerancia: 0, unidad: 'CLP', fuente: 'README §3.2 · límite i = 0' },
+  { id: 'X3a', grupo: 'X', descripcion: 'Tasa 0 %: el capital nunca se duplica', calcular: (m) => m.tiempoDuplicacion(0), esperado: Infinity, tolerancia: 0, unidad: 'años', fuente: 'contracts.js · ResumenSimulacion' },
+  { id: 'X3b', grupo: 'X', descripcion: 'Tasa 0 %: la Regla del 72 también da infinito', calcular: (m) => m.regla72(0), esperado: Infinity, tolerancia: 0, unidad: 'años', fuente: 'contracts.js · ResumenSimulacion' },
+  { id: 'X4', grupo: 'X', descripcion: 'simular() con t = 1 entrega 13 filas (k = 0..12)', calcular: (m) => m.simular({ P, r: R, M: 50_000, t: 1 }).serieMensual.length, esperado: 13, tolerancia: 0, unidad: 'cantidad', fuente: 'contracts.js · FilaMensual' },
+  { id: 'X5a', grupo: 'X', descripcion: 'simular() con t = 0 lanza RangeError', calcular: (m) => lanzaRangeError(() => m.simular({ P, r: R, M: 0, t: 0 })), esperado: 1, tolerancia: 0, unidad: 'condición', fuente: 'mathEngine.js · validarParametros' },
+  { id: 'X5b', grupo: 'X', descripcion: 'simular() con P < 0 lanza RangeError', calcular: (m) => lanzaRangeError(() => m.simular({ P: -1, r: R, M: 0, t: 10 })), esperado: 1, tolerancia: 0, unidad: 'condición', fuente: 'mathEngine.js · validarParametros' },
+  { id: 'X6', grupo: 'X', descripcion: 'resumenAnual() con t = 10 entrega 11 filas (año 0..10)', calcular: (m) => m.resumenAnual(m.simular({ P, r: R, M: 50_000, t: 10 }).serieMensual).length, esperado: 11, tolerancia: 0, unidad: 'cantidad', fuente: 'contracts.js · FilaAnual' },
+  { id: 'X7', grupo: 'X', descripcion: 'Con r = 5 %, el tiempo exacto es menor que la Regla del 72', calcular: (m) => (m.tiempoDuplicacion(R) < m.regla72(R) ? 1 : 0), esperado: 1, tolerancia: 0, unidad: 'condición', fuente: 'Etapa 2 · P1 (13,9 vs. 14,4 años)' },
 ];

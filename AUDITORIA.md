@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-12-01 · Maximiliano: validador implementado (`npm test` ya clasifica los casos) y `npm test` falla si el validador se cae (A-06 y A-07 resueltos) |
+| **Última actualización** | 2026-12-01 · Maximiliano: casos borde X1–X7 en `tests/validationCases.js` (A-08 resuelto); antes, validador implementado y `npm test` falla si el validador se cae (A-06 y A-07) |
 | **Versión auditada** | `v0.1.0` (andamiaje, commit `c03f153`) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -70,7 +70,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-05 | 🔴 | Docs | Etapa 2, respuesta 4: «Los aportes suman $6.000.000, por lo que el interés es $2.411.123,47» no cuadra | Logan | ✅ Resuelto · 2026-11-20 |
 | A-06 | 🟠 | QA | `npm test` termina en verde aunque el validador no exista | Maximiliano | ✅ Resuelto · 2026-12-01 |
 | A-07 | 🟠 | QA | El caso borde X3 (`Infinity`) nunca puede pasar con el contrato actual | Maximiliano | ✅ Resuelto · 2026-12-01 |
-| A-08 | 🟠 | QA | El patrón sugerido para X5 convierte un PENDIENTE en FALLA | Maximiliano | Pendiente |
+| A-08 | 🟠 | QA | El patrón sugerido para X5 convierte un PENDIENTE en FALLA | Maximiliano | ✅ Resuelto · 2026-12-01 |
 | A-09 | 🟠 | UX | Las tarjetas de duplicación y de tasa no cambian al mover el aporte `M` | Logan + Camilo | ✅ Resuelto · 2026-12-01 |
 | A-10 | 🟠 | Accesibilidad | `aria-live` sobre toda la sección de resultados | Camilo | Pendiente |
 | A-11 | 🟠 | Seguridad | Chart.js se carga desde el CDN sin `integrity` (SRI) | Camilo | ✅ Resuelto · 2026-11-30 |
@@ -146,14 +146,17 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 - **Resuelto (2026-12-01):** `dentroDeTolerancia` aprueba primero dos números exactamente iguales y recién después exige valores finitos. Se usó `===` en vez de `Object.is` para que `NaN` nunca pase (`Object.is(NaN, NaN)` es `true`). JSDoc actualizado.
   - Comprobado con un motor de prueba (fuera del repo): `Infinity` vs `Infinity` → OK; `NaN` vs `NaN`, `-Infinity` vs `Infinity` y `Infinity` vs `1e308` → no pasan.
   - Falta agregar el caso X3 en `tests/validationCases.js` (tarea P2) y confirmar con Gianni que `tiempoDuplicacion(0)` y `regla72(0)` devuelvan `Infinity`, como ya dice su JSDoc.
+  - **Hecho (2026-12-01):** X3 quedó como dos casos, `X3a` (`tiempoDuplicacion(0)`) y `X3b` (`regla72(0)`), para que un `NaN` o un número finito en uno no lo tape el otro. Sigue pendiente la confirmación con Gianni.
 
-### A-08 · X5 puede ocultar un PENDIENTE 🟠
+### A-08 · X5 puede ocultar un PENDIENTE 🟠 · ✅
 
 - **Evidencia:** el `TODO` sugiere que `calcular` devuelva 1 si `simular()` lanza. Si `calcular` captura **cualquier** error, también captura el `NoImplementadoError` del stub, y el caso sale como FALLA en vez de PENDIENTE.
 - **Solución:** relanzar todo lo que no sea `RangeError`:
   ```js
   calcular: (m) => { try { m.simular({ P, r: R, M: 0, t: 0 }); return 0; } catch (e) { if (e instanceof RangeError) return 1; throw e; } }
   ```
+- **Resuelto (2026-12-01):** `tests/validationCases.js` tiene la función `lanzaRangeError`, que devuelve 1 con `RangeError`, 0 si no lanza y relanza todo lo demás. La usan `X5a` (t = 0) y `X5b` (P < 0).
+  - Comprobado con un motor de prueba (fuera del repo): `simular` sin implementar → PENDIENTE; `simular` que no valida → FALLA; `simular` que lanza `TypeError` → ERROR.
 
 ### A-09 · Tarjetas que ignoran el aporte mensual 🟠 · 🟨 Parcial
 
@@ -376,7 +379,7 @@ Su trabajo desbloquea a todos: conviene que suba la **entrega 1 lo antes posible
 - [x] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1). ✅ 2026-12-01
 - [x] **P1** · Implementar `dentroDeTolerancia` (aceptando `Infinity === Infinity`, A-07), `ejecutarCaso`, `ejecutarTodos` e `imprimirReporte`. ✅ 2026-12-01
 - [x] **P1** · Hacer que `tests/run.js` salga con código 1 ante un error real (A-06). ✅ 2026-12-01
-- [ ] **P2** · Agregar los casos X1–X7 en `tests/validationCases.js`, relanzando lo que no sea `RangeError` (A-08).
+- [x] **P2** · Agregar los casos X1–X7 en `tests/validationCases.js`, relanzando lo que no sea `RangeError` (A-08). ✅ 2026-12-01 (9 casos: X3 y X5 quedaron en dos cada uno)
 - [ ] **P2** · Implementar `renderizarReporte` y los estilos de `tests/test.html` por estado.
 - [ ] **P3** · Con Camilo, verificar ambas curvas en GeoGebra (caso D).
 
@@ -486,3 +489,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-11-30 | Camilo Sepúlveda + Claude (Opus 5.5) | **Diseño:** `styles.css` completo con tokens claro/oscuro, layout en dos columnas en escritorio (parámetros fijos a la izquierda) y una columna en el celular, tarjetas y modelos con el color de su escenario (azul sin aportes, naranjo con aportes) y supuestos destacados. **Controles:** sliders e inputs sincronizados, límites desde `LIMITES`, valores fuera de rango corregidos, botón restablecer, vista de tabla y `aria-valuetext`. **Formateadores:** CLP, % y años (A-14 resuelto). `main.js` conecta los controles y llama a `simular()`; mientras el motor no exista, se muestra el aviso «no implementado» (A-23). Comprobado: 13/13 formatos en Node, y en Edge los controles, 0 errores de consola y 0 desbordes a 390 px. A-16 parcial. | push a `dev` |
 | 2026-12-01 | Camilo Sepúlveda + Claude (Opus 5.5) | **Rediseño «fintech»**, decidido por Camilo: portada con degradado azul → verde, tarjetas blancas con sombra, monto final destacado en verde, íconos SVG en las tarjetas y sliders propios con relleno de color (`--progreso`, desde `uiController`). Verde = con aportes; azul = sin aportes. **Menos texto a la vista:** contexto y referencias plegables, notas de las tarjetas en «¿Qué significa?», explicaciones de los modelos en «Ver explicación» y ayudas de los parámetros visibles al usar el control (siguen en `aria-describedby`). **Fuente Inter** incluida en `css/fonts/` (woff2 de `@fontsource-variable/inter@5.2.8`, licencia OFL en `LICENSE-Inter.txt`): no usa Google Fonts porque su CSS no admite SRI y SonarCloud lo marcaría como en A-11. No hay dependencias nuevas de npm ni de CDN. A-09 resuelto con etiquetas «Sin aportes» / «Con aportes». El panel de parámetros deja de ser `sticky`: en la grilla no se detenía al final de su área y se montaba sobre la tabla y los supuestos al hacer scroll (lo reportó Camilo). README §4 y §5 actualizados (carpeta `css/fonts/`); hay que avisarle a Logan. Comprobado en Edge (claro, oscuro y 390 px): controles OK, 0 errores de consola, 0 desbordes y 0 textos vacíos. | push a `dev` |
 | 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Validador:** `validator.js` implementa `dentroDeTolerancia` (dos valores iguales pasan, también `Infinity`; `NaN` nunca), `ejecutarCaso` (PENDIENTE, ERROR, OK o FALLA; nunca lanza), `ejecutarTodos` e `imprimirReporte` (una tabla por grupo, detalle de cada ERROR, funciones pendientes y la línea de totales). Nueva función `resumirReporte` para la línea de totales. `tests/run.js` sale con 1 si el validador se cae (A-06 y A-07 resueltos). Comprobado: `npm test` → 23 PENDIENTE y código 0 con el motor actual; con un motor de prueba fuera del repo, los 23 casos en OK y 20/20 comprobaciones de estados (FALLA, ERROR por excepción, `NaN`, `undefined` y texto, PENDIENTE e `Infinity`); con el validador roto a propósito, código 1. `tests/test.html` sigue mostrando «Validador pendiente» hasta implementar `renderizarReporte` (P2). | push a `dev` |
+| 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Casos borde (grupo X)** en `tests/validationCases.js`: X1 (recurrencia con M = 0 = C(k), k = 0..120, tolerancia 1e-6), X2 (tasa 0 % → S = M·n), X3a y X3b (`tiempoDuplicacion(0)` y `regla72(0)` → `Infinity`), X4 (13 filas con t = 1), X5a y X5b (`RangeError` con t = 0 y con P < 0, A-08 resuelto), X6 (11 filas anuales con t = 10) y X7 (tiempo exacto < Regla del 72 con r = 5 %). Las condiciones de sí/no devuelven 1 o 0, y se agregaron las unidades `cantidad` y `condición` al tipo del caso. Comprobado: `npm test` → 32 PENDIENTE y código 0 con el motor actual; con un motor de prueba completo fuera del repo, 32/32 en OK (diferencia real de X1: 9,3e-10) y 12/12 errores típicos detectados (falta el caso i = 0, mes 0 ausente, sin validar t = 0, Regla del 72 mal calculada, entre otros). | push a `dev` |
