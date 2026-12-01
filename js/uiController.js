@@ -112,6 +112,20 @@ function textoAccesible(param, valor) {
 }
 
 /**
+ * Actualiza la variable CSS --progreso (0 % a 100 %) con la que styles.css pinta
+ * el tramo recorrido del slider. Solo es presentación: no cambia ningún valor.
+ *
+ * @param {HTMLInputElement} rango Slider (input[type="range"]).
+ * @returns {void}
+ */
+function actualizarRelleno(rango) {
+  const min = Number(rango.min);
+  const max = Number(rango.max);
+  const proporcion = max > min ? (rango.valueAsNumber - min) / (max - min) : 0;
+  rango.style.setProperty('--progreso', `${Math.min(1, Math.max(0, proporcion)) * 100}%`);
+}
+
+/**
  * Avisa a main.js que cambiaron los parámetros, como máximo una vez por cuadro de animación.
  * Así, arrastrar un slider no dispara decenas de simulaciones por segundo.
  * @returns {void}
@@ -149,6 +163,7 @@ export function inicializarUI(manejadores) {
 
     controlesDe(param).numero.value = control.value;
     control.setAttribute('aria-valuetext', textoAccesible(param, aUnidadMotor(param, control.valueAsNumber)));
+    actualizarRelleno(control);
     notificarCambioParametros();
   });
 
@@ -215,7 +230,7 @@ export function leerParametros() {
 
 /**
  * Escribe parámetros (unidades del motor) en sliders e inputs numéricos sincronizados,
- * y actualiza el aria-valuetext de cada slider con el valor formateado.
+ * y actualiza el aria-valuetext de cada slider con el valor formateado y su relleno de color.
  *
  * @param {Parametros} parametros
  * @returns {void}
@@ -227,6 +242,7 @@ export function establecerParametros(parametros) {
     numero.value = valorUI;
     rango.value = valorUI;
     rango.setAttribute('aria-valuetext', textoAccesible(param, parametros[param]));
+    actualizarRelleno(rango);
   }
 }
 

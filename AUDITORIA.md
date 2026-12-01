@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-11-30 · Camilo: diseño completo (`styles.css`), controles sincronizados y formateadores (A-14 resuelto, A-16 parcial) |
+| **Última actualización** | 2026-12-01 · Camilo: rediseño «fintech» (verde y azul, fuente Inter incluida en el repo, menos texto a la vista) y etiquetas de escenario en las tarjetas (A-09 resuelto) |
 | **Versión auditada** | `v0.1.0` (andamiaje, commit `c03f153`) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -71,7 +71,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-06 | 🟠 | QA | `npm test` termina en verde aunque el validador no exista | Maximiliano | Pendiente |
 | A-07 | 🟠 | QA | El caso borde X3 (`Infinity`) nunca puede pasar con el contrato actual | Maximiliano | Pendiente |
 | A-08 | 🟠 | QA | El patrón sugerido para X5 convierte un PENDIENTE en FALLA | Maximiliano | Pendiente |
-| A-09 | 🟠 | UX | Las tarjetas de duplicación y de tasa no cambian al mover el aporte `M` | Logan + Camilo | 🟨 Parcial |
+| A-09 | 🟠 | UX | Las tarjetas de duplicación y de tasa no cambian al mover el aporte `M` | Logan + Camilo | ✅ Resuelto · 2026-12-01 |
 | A-10 | 🟠 | Accesibilidad | `aria-live` sobre toda la sección de resultados | Camilo | Pendiente |
 | A-11 | 🟠 | Seguridad | Chart.js se carga desde el CDN sin `integrity` (SRI) | Camilo | ✅ Resuelto · 2026-11-30 |
 | A-12 | 🟠 | Repo | No había CI que corriera las pruebas | Los 4 | ✅ Resuelto · 2026-11-20 · PR #2 |
@@ -155,7 +155,9 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 - **Solución:** Logan escribe `resultados.duplicacion.nota` y `resultados.tasaRequerida.nota` en `content.js` aclarando «Escenario sin aportes: no depende del aporte mensual». Camilo evalúa agregar «(sin aportes)» en el título de la tarjeta.
 - **Hecho (2026-11-20):** las dos notas ya están en `content.js` y empiezan con «Escenario sin aportes: depende solo de la tasa / del plazo, no del capital ni del aporte mensual».
 - **Hecho (2026-11-30):** `renderizarContenido` ya está implementado y `main.js` lo llama al cargar, así que las dos notas se ven en las tarjetas (comprobado en Edge).
-- **Falta (Camilo):** decidir si el título de esas tarjetas lleva «(sin aportes)» (tarea P3).
+- **Resuelto (2026-12-01):** en vez de cambiar el título, cada tarjeta muestra una etiqueta de color con su escenario: «Sin aportes» (azul) en duplicación y tasa, y «Con aportes» (verde) en monto final y desglose.
+  - El texto de la etiqueta sale de `content.js` (`grafico.serieSinAportes` / `serieConAportes`), sin claves nuevas.
+  - Las notas siguen en cada tarjeta, dentro del desplegable «¿Qué significa?».
 
 ### A-10 · `aria-live` sobre toda la sección de resultados 🟠
 
@@ -390,7 +392,7 @@ Puede empezar **ya** con HTML y CSS. Conecta `simular()` cuando el motor esté e
 - [ ] **P2** · Accesibilidad: anuncio con `aria-live` acotado (A-10), `aria-valuetext` en los sliders (A-16), y el `canvas` y la tabla según SonarCloud (A-26).
   - Avance (2026-11-30): `aria-valuetext` en los sliders (A-16). Faltan A-10 y A-26.
 - [ ] **P3** · `generarComandosGeoGebra` y verificación de curvas con Maximiliano.
-- [ ] **P3** · Etiquetar «(sin aportes)» las tarjetas de duplicación y tasa (A-09, con Logan).
+- [x] **P3** · Etiquetar «(sin aportes)» las tarjetas de duplicación y tasa (A-09, con Logan). ✅ 2026-12-01 (como etiqueta de color en cada tarjeta)
 
 ### Logan Silva · documentación y contenidos (ámbitos `docs` y `content`)
 
@@ -476,3 +478,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-11-23 | Logan Silva + Claude (Opus 5.5) | Se agrega `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`: 11 diapositivas en el orden del enunciado de la Etapa 3, notas del orador por integrante, cifras verificadas (§6), mapa TFL sobre la malla oficial de INACAP y 8 referencias APA 7. Se abre A-27 (🔴, parcial) con lo que falta confirmar y la captura real de la app. La presentación de la Etapa 2 queda igual. | push a `dev` |
 | 2026-11-30 | Camilo Sepúlveda + Claude (Opus 5.5) | `index.html` carga Chart.js con `integrity` (SHA-384 recalculado y coincidente), lo que cierra A-11, la única vulnerabilidad de SonarCloud. `uiController.js`: `renderizarContenido` y `mostrarError` implementados. `main.js`: `iniciar()` ya muestra los textos de `content.js`; los pasos 2 a 4 siguen pendientes. Comprobado en Edge: Chart.js carga, los 50 textos y las 6 listas se ven, y no queda ningún `data-content` vacío. A-09 sigue parcial: falta solo el título «(sin aportes)». | push a `dev` |
 | 2026-11-30 | Camilo Sepúlveda + Claude (Opus 5.5) | **Diseño:** `styles.css` completo con tokens claro/oscuro, layout en dos columnas en escritorio (parámetros fijos a la izquierda) y una columna en el celular, tarjetas y modelos con el color de su escenario (azul sin aportes, naranjo con aportes) y supuestos destacados. **Controles:** sliders e inputs sincronizados, límites desde `LIMITES`, valores fuera de rango corregidos, botón restablecer, vista de tabla y `aria-valuetext`. **Formateadores:** CLP, % y años (A-14 resuelto). `main.js` conecta los controles y llama a `simular()`; mientras el motor no exista, se muestra el aviso «no implementado» (A-23). Comprobado: 13/13 formatos en Node, y en Edge los controles, 0 errores de consola y 0 desbordes a 390 px. A-16 parcial. | push a `dev` |
+| 2026-12-01 | Camilo Sepúlveda + Claude (Opus 5.5) | **Rediseño «fintech»**, decidido por Camilo: portada con degradado azul → verde, tarjetas blancas con sombra, monto final destacado en verde, íconos SVG en las tarjetas y sliders propios con relleno de color (`--progreso`, desde `uiController`). Verde = con aportes; azul = sin aportes. **Menos texto a la vista:** contexto y referencias plegables, notas de las tarjetas en «¿Qué significa?», explicaciones de los modelos en «Ver explicación» y ayudas de los parámetros visibles al usar el control (siguen en `aria-describedby`). **Fuente Inter** incluida en `css/fonts/` (woff2 de `@fontsource-variable/inter@5.2.8`, licencia OFL en `LICENSE-Inter.txt`): no usa Google Fonts porque su CSS no admite SRI y SonarCloud lo marcaría como en A-11. No hay dependencias nuevas de npm ni de CDN. A-09 resuelto con etiquetas «Sin aportes» / «Con aportes». El panel de parámetros deja de ser `sticky`: en la grilla no se detenía al final de su área y se montaba sobre la tabla y los supuestos al hacer scroll (lo reportó Camilo). README §4 y §5 actualizados (carpeta `css/fonts/`); hay que avisarle a Logan. Comprobado en Edge (claro, oscuro y 390 px): controles OK, 0 errores de consola, 0 desbordes y 0 textos vacíos. | push a `dev` |

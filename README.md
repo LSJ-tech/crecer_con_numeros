@@ -170,7 +170,7 @@ Estos valores, obtenidos en la Etapa 2, están codificados en [`tests/validation
 
 ## 4. Arquitectura
 
-HTML5 + CSS3 + JavaScript puro con **ES Modules** (`<script type="module">`), sin bundlers ni dependencias de instalación. La única librería externa es [Chart.js 4.4.1](https://www.chartjs.org/) cargada por CDN.
+HTML5 + CSS3 + JavaScript puro con **ES Modules** (`<script type="module">`), sin bundlers ni dependencias de instalación. La única librería externa es [Chart.js 4.4.1](https://www.chartjs.org/) cargada por CDN. La fuente [Inter](https://rsms.me/inter/) va incluida en el repositorio (`css/fonts/`, licencia SIL OFL 1.1), así que no depende de servidores externos.
 
 ### 4.1 Estructura del repositorio
 
@@ -178,7 +178,8 @@ HTML5 + CSS3 + JavaScript puro con **ES Modules** (`<script type="module">`), si
 crecer_con_numeros/
 ├── index.html                  # Estructura semántica y contrato DOM          · Camilo
 ├── css/
-│   └── styles.css              # Tokens (variables) y estilos                 · Camilo
+│   ├── styles.css              # Tokens (variables) y estilos                 · Camilo
+│   └── fonts/                  # Fuente Inter (woff2) y su licencia OFL       · Camilo
 ├── js/
 │   ├── contracts.js            # Tipos JSDoc y constantes compartidas         · CONGELADO (los 4)
 │   ├── mathEngine.js           # Funciones puras de cálculo                   · Gianni
@@ -286,7 +287,7 @@ Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reprodu
 | Integrante | Rol | Ámbito de commit | Archivos (dueño exclusivo) |
 |---|---|---|---|
 | **Gianni Antonietti** | Motor matemático | `math` | `js/mathEngine.js` |
-| **Camilo Sepúlveda** | Interfaz, gráfico e integración | `ui`, `chart` | `index.html`, `css/styles.css`, `js/uiController.js`, `js/chartManager.js`, `js/main.js` |
+| **Camilo Sepúlveda** | Interfaz, gráfico e integración | `ui`, `chart` | `index.html`, `css/` (estilos y fuente), `js/uiController.js`, `js/chartManager.js`, `js/main.js` |
 | **Maximiliano Montoya** | Validación y QA | `qa` | `js/validator.js`, `tests/*`, `package.json` |
 | **Logan Silva** | Documentación y contenidos | `docs`, `content` | `README.md`, `CONTRIBUTING.md`, `js/content.js`, `docs/` |
 | **Los 4** | Contratos compartidos | `contracts`, `repo` | `js/contracts.js`, `.github/*`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, archivos de configuración |
