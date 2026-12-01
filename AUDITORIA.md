@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-12-01 · Camilo: rediseño «fintech» (verde y azul, fuente Inter incluida en el repo, menos texto a la vista) y etiquetas de escenario en las tarjetas (A-09 resuelto) |
+| **Última actualización** | 2026-12-01 · Maximiliano: validador implementado (`npm test` ya clasifica los casos) y `npm test` falla si el validador se cae (A-06 y A-07 resueltos) |
 | **Versión auditada** | `v0.1.0` (andamiaje, commit `c03f153`) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -68,8 +68,8 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-03 | 🔴 | Repo | `CODEOWNERS` con un solo dueño por archivo habría bloqueado los PR | Los 4 | ⛔ Descartado · 2026-11-20 |
 | A-04 | 🔴 | Docs | La presentación (`.pptx`) describe otro producto, con otras referencias y otro cronograma | Logan + Gianni | ✅ Resuelto · 2026-11-20 |
 | A-05 | 🔴 | Docs | Etapa 2, respuesta 4: «Los aportes suman $6.000.000, por lo que el interés es $2.411.123,47» no cuadra | Logan | ✅ Resuelto · 2026-11-20 |
-| A-06 | 🟠 | QA | `npm test` termina en verde aunque el validador no exista | Maximiliano | Pendiente |
-| A-07 | 🟠 | QA | El caso borde X3 (`Infinity`) nunca puede pasar con el contrato actual | Maximiliano | Pendiente |
+| A-06 | 🟠 | QA | `npm test` termina en verde aunque el validador no exista | Maximiliano | ✅ Resuelto · 2026-12-01 |
+| A-07 | 🟠 | QA | El caso borde X3 (`Infinity`) nunca puede pasar con el contrato actual | Maximiliano | ✅ Resuelto · 2026-12-01 |
 | A-08 | 🟠 | QA | El patrón sugerido para X5 convierte un PENDIENTE en FALLA | Maximiliano | Pendiente |
 | A-09 | 🟠 | UX | Las tarjetas de duplicación y de tasa no cambian al mover el aporte `M` | Logan + Camilo | ✅ Resuelto · 2026-12-01 |
 | A-10 | 🟠 | Accesibilidad | `aria-live` sobre toda la sección de resultados | Camilo | Pendiente |
@@ -131,15 +131,21 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 - **Estado del código:** correcto. `totalAportado = P + M·n` (README §3.2 y nota en `tests/validationCases.js`).
 - **Resuelto (2026-11-20):** `docs/Tabla_Etapa_2_v5.docx` ya dice: «Los aportes mensuales suman $6.000.000; sumando el capital inicial, lo aportado en total es $7.000.000, por lo que el interés generado es de $2.411.123,47». En el video y en la defensa hay que decirlo igual (tarea de Gianni en §5).
 
-### A-06 · `npm test` en verde sin probar nada 🟠
+### A-06 · `npm test` en verde sin probar nada 🟠 · ✅
 
 - **Evidencia:** [`tests/run.js`](tests/run.js) captura el error y solo muestra una advertencia, así que el proceso sale con código 0. El CI (A-12) queda en verde aunque `validator.js` no exista.
 - **Solución:** después de implementar `validator.js`, poner `process.exitCode = 1;` en el `catch`. Los casos PENDIENTE siguen sin hacer fallar la ejecución, porque los cuenta el reporte, no el `catch`.
+- **Resuelto (2026-12-01):** `validator.js` ya está implementado y el `catch` de `tests/run.js` muestra el error completo y sale con código 1.
+  - Con el motor actual (vacío), `npm test` muestra los 23 casos en PENDIENTE y sale con 0: correcto, porque los stubs están permitidos.
+  - Con una copia del validador rota a propósito (fuera del repo), `node tests/run.js` sale con 1.
 
-### A-07 · El caso X3 (`Infinity`) nunca pasa 🟠
+### A-07 · El caso X3 (`Infinity`) nunca pasa 🟠 · ✅
 
 - **Evidencia:** el JSDoc de `dentroDeTolerancia` exige que ambos números sean finitos. Además, `|Infinity − Infinity|` es `NaN`, y `NaN ≤ tolerancia` es `false` (comprobado en Node). X3 (`tiempoDuplicacion(0) === Infinity`) saldría siempre como FALLA.
 - **Solución:** en `dentroDeTolerancia`, devolver `true` si `Object.is(obtenido, esperado)` **antes** de exigir valores finitos, y actualizar su JSDoc. Coordinar con Gianni que el motor devuelva `Infinity` (no `NaN`) cuando r = 0.
+- **Resuelto (2026-12-01):** `dentroDeTolerancia` aprueba primero dos números exactamente iguales y recién después exige valores finitos. Se usó `===` en vez de `Object.is` para que `NaN` nunca pase (`Object.is(NaN, NaN)` es `true`). JSDoc actualizado.
+  - Comprobado con un motor de prueba (fuera del repo): `Infinity` vs `Infinity` → OK; `NaN` vs `NaN`, `-Infinity` vs `Infinity` y `Infinity` vs `1e308` → no pasan.
+  - Falta agregar el caso X3 en `tests/validationCases.js` (tarea P2) y confirmar con Gianni que `tiempoDuplicacion(0)` y `regla72(0)` devuelvan `Infinity`, como ya dice su JSDoc.
 
 ### A-08 · X5 puede ocultar un PENDIENTE 🟠
 
@@ -180,7 +186,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 
 ### A-12 · Sin integración continua 🟠 · ✅
 
-- **Solución aplicada:** `.github/workflows/pruebas.yml` corre `npm test` en cada push a `dev` y `main` (y en los PR opcionales), y marca ✔ o ✘ junto a cada commit. No bloquea el push, porque no hay protección (A-24): quien vea ✘ en su commit lo arregla de inmediato. Solo es útil de verdad cuando se cierre A-06.
+- **Solución aplicada:** `.github/workflows/pruebas.yml` corre `npm test` en cada push a `dev` y `main` (y en los PR opcionales), y marca ✔ o ✘ junto a cada commit. No bloquea el push, porque no hay protección (A-24): quien vea ✘ en su commit lo arregla de inmediato. Solo es útil de verdad cuando se cierre A-06 (cerrado el 2026-12-01).
 
 ### A-13 · GitHub Pages no activado 🟠 · ✅
 
@@ -367,9 +373,9 @@ Su trabajo desbloquea a todos: conviene que suba la **entrega 1 lo antes posible
 ### Maximiliano Montoya · validación y QA (ámbito `qa`)
 
 - [ ] **P1** · **Aceptar la invitación al repositorio** (A-01). Sin esto no puede hacer push. Vence a los 7 días de enviada (2026-11-16).
-- [ ] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1).
-- [ ] **P1** · Implementar `dentroDeTolerancia` (aceptando `Infinity === Infinity`, A-07), `ejecutarCaso`, `ejecutarTodos` e `imprimirReporte`.
-- [ ] **P1** · Hacer que `tests/run.js` salga con código 1 ante un error real (A-06).
+- [x] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1). ✅ 2026-12-01
+- [x] **P1** · Implementar `dentroDeTolerancia` (aceptando `Infinity === Infinity`, A-07), `ejecutarCaso`, `ejecutarTodos` e `imprimirReporte`. ✅ 2026-12-01
+- [x] **P1** · Hacer que `tests/run.js` salga con código 1 ante un error real (A-06). ✅ 2026-12-01
 - [ ] **P2** · Agregar los casos X1–X7 en `tests/validationCases.js`, relanzando lo que no sea `RangeError` (A-08).
 - [ ] **P2** · Implementar `renderizarReporte` y los estilos de `tests/test.html` por estado.
 - [ ] **P3** · Con Camilo, verificar ambas curvas en GeoGebra (caso D).
@@ -479,3 +485,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-11-30 | Camilo Sepúlveda + Claude (Opus 5.5) | `index.html` carga Chart.js con `integrity` (SHA-384 recalculado y coincidente), lo que cierra A-11, la única vulnerabilidad de SonarCloud. `uiController.js`: `renderizarContenido` y `mostrarError` implementados. `main.js`: `iniciar()` ya muestra los textos de `content.js`; los pasos 2 a 4 siguen pendientes. Comprobado en Edge: Chart.js carga, los 50 textos y las 6 listas se ven, y no queda ningún `data-content` vacío. A-09 sigue parcial: falta solo el título «(sin aportes)». | push a `dev` |
 | 2026-11-30 | Camilo Sepúlveda + Claude (Opus 5.5) | **Diseño:** `styles.css` completo con tokens claro/oscuro, layout en dos columnas en escritorio (parámetros fijos a la izquierda) y una columna en el celular, tarjetas y modelos con el color de su escenario (azul sin aportes, naranjo con aportes) y supuestos destacados. **Controles:** sliders e inputs sincronizados, límites desde `LIMITES`, valores fuera de rango corregidos, botón restablecer, vista de tabla y `aria-valuetext`. **Formateadores:** CLP, % y años (A-14 resuelto). `main.js` conecta los controles y llama a `simular()`; mientras el motor no exista, se muestra el aviso «no implementado» (A-23). Comprobado: 13/13 formatos en Node, y en Edge los controles, 0 errores de consola y 0 desbordes a 390 px. A-16 parcial. | push a `dev` |
 | 2026-12-01 | Camilo Sepúlveda + Claude (Opus 5.5) | **Rediseño «fintech»**, decidido por Camilo: portada con degradado azul → verde, tarjetas blancas con sombra, monto final destacado en verde, íconos SVG en las tarjetas y sliders propios con relleno de color (`--progreso`, desde `uiController`). Verde = con aportes; azul = sin aportes. **Menos texto a la vista:** contexto y referencias plegables, notas de las tarjetas en «¿Qué significa?», explicaciones de los modelos en «Ver explicación» y ayudas de los parámetros visibles al usar el control (siguen en `aria-describedby`). **Fuente Inter** incluida en `css/fonts/` (woff2 de `@fontsource-variable/inter@5.2.8`, licencia OFL en `LICENSE-Inter.txt`): no usa Google Fonts porque su CSS no admite SRI y SonarCloud lo marcaría como en A-11. No hay dependencias nuevas de npm ni de CDN. A-09 resuelto con etiquetas «Sin aportes» / «Con aportes». El panel de parámetros deja de ser `sticky`: en la grilla no se detenía al final de su área y se montaba sobre la tabla y los supuestos al hacer scroll (lo reportó Camilo). README §4 y §5 actualizados (carpeta `css/fonts/`); hay que avisarle a Logan. Comprobado en Edge (claro, oscuro y 390 px): controles OK, 0 errores de consola, 0 desbordes y 0 textos vacíos. | push a `dev` |
+| 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Validador:** `validator.js` implementa `dentroDeTolerancia` (dos valores iguales pasan, también `Infinity`; `NaN` nunca), `ejecutarCaso` (PENDIENTE, ERROR, OK o FALLA; nunca lanza), `ejecutarTodos` e `imprimirReporte` (una tabla por grupo, detalle de cada ERROR, funciones pendientes y la línea de totales). Nueva función `resumirReporte` para la línea de totales. `tests/run.js` sale con 1 si el validador se cae (A-06 y A-07 resueltos). Comprobado: `npm test` → 23 PENDIENTE y código 0 con el motor actual; con un motor de prueba fuera del repo, los 23 casos en OK y 20/20 comprobaciones de estados (FALLA, ERROR por excepción, `NaN`, `undefined` y texto, PENDIENTE e `Infinity`); con el validador roto a propósito, código 1. `tests/test.html` sigue mostrando «Validador pendiente» hasta implementar `renderizarReporte` (P2). | push a `dev` |
