@@ -384,7 +384,7 @@ Resumen por entregable. El detalle por persona y prioridad está en [AUDITORIA.m
 - [x] **Repositorio:** rama `dev` como rama de trabajo, CI y auditoría inicial (PR #2).
 - [ ] **Los 4:** cerrar los hallazgos 🔴 de [AUDITORIA.md](AUDITORIA.md) (A-01, A-04, A-05).
 - [ ] **Gianni:** funciones de `mathEngine.js` → casos A–E en **OK**.
-- [ ] **Maximiliano:** `validator.js` + casos borde (grupo X) → `npm test` y `tests/test.html` operativos.
+- [x] **Maximiliano:** `validator.js` + casos borde (grupo X) → `npm test` y `tests/test.html` operativos.
 - [x] **Logan:** textos de `content.js` (contexto, fórmulas, supuestos, referencias APA) y `obtenerTexto()`.
 - [x] **Logan:** presentación de la Etapa 3 en `docs/` (11 diapositivas y notas del orador).
 - [ ] **Los 4:** Etapa 3 ([A-27](AUDITORIA.md)): confirmar la Gantt, el mapa TFL y el reparto, pegar la captura de la app y grabar el video (8–15 min).

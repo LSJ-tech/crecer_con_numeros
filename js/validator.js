@@ -137,7 +137,7 @@ export function ejecutarTodos(casos, motor) {
 
 /**
  * Línea final del reporte, ej.: "23 casos: 20 OK · 1 FALLA · 2 PENDIENTE · 0 ERROR".
- * Se exporta para que tests/test.html la muestre en #resumen-validacion (tarea P2).
+ * La usan imprimirReporte y tests/test.html (#resumen-validacion).
  *
  * @param {ReporteValidacion} reporte
  * @returns {string}
@@ -178,14 +178,77 @@ export function imprimirReporte(reporte) {
   console.log(resumirReporte(reporte));
 }
 
+/** Columnas de la tabla del reporte en tests/test.html. */
+const COLUMNAS = ['ID', 'Descripción', 'Esperado', 'Obtenido', 'Diferencia', 'Estado', 'Detalle'];
+
+/**
+ * Crea un elemento con texto plano (textContent, nunca innerHTML) y atributos opcionales.
+ *
+ * @param {string} etiqueta Ej.: 'td'.
+ * @param {string} texto
+ * @param {Record<string, string>} [atributos]
+ * @returns {HTMLElement}
+ */
+function crearCelda(etiqueta, texto, atributos = {}) {
+  const elemento = document.createElement(etiqueta);
+  elemento.textContent = texto;
+  for (const [nombre, valor] of Object.entries(atributos)) elemento.setAttribute(nombre, valor);
+  return elemento;
+}
+
+/**
+ * Muestra un número tal cual, sin redondear: el reporte sirve para comparar valores exactos.
+ *
+ * @param {number | null} valor
+ * @returns {string} '—' si el caso no produjo número.
+ */
+function mostrarNumero(valor) {
+  return valor === null ? '—' : String(valor);
+}
+
 /**
  * Dibuja el reporte como tabla HTML dentro de `contenedor` (solo para tests/test.html).
+ *  - Un <tbody> por grupo (A–E, X), con una fila de título.
+ *  - Cada fila lleva data-estado="OK|FALLA|PENDIENTE|ERROR" para que el CSS la coloree;
+ *    el estado también va escrito, así que no depende solo del color.
+ *  - Reemplaza lo que hubiera antes en el contenedor.
  *
  * @param {ReporteValidacion} reporte
  * @param {HTMLElement}       contenedor
  * @returns {void}
  */
 export function renderizarReporte(reporte, contenedor) {
-  // TODO: [Maximiliano Montoya] Tabla con columnas id | descripción | esperado | obtenido | diferencia | estado.
-  throw new NoImplementadoError('validator.renderizarReporte');
+  const tabla = document.createElement('table');
+  tabla.className = 'reporte';
+  tabla.append(crearCelda('caption', 'Resultado de cada caso'));
+
+  const filaTitulos = document.createElement('tr');
+  for (const titulo of COLUMNAS) filaTitulos.append(crearCelda('th', titulo, { scope: 'col' }));
+  tabla.createTHead().append(filaTitulos);
+
+  const grupos = [...new Set(reporte.resultados.map((r) => r.grupo))];
+  for (const grupo of grupos) {
+    const cuerpo = tabla.createTBody();
+    const filaGrupo = document.createElement('tr');
+    filaGrupo.className = 'grupo';
+    filaGrupo.append(crearCelda('th', `Grupo ${grupo}`, { scope: 'rowgroup', colspan: String(COLUMNAS.length) }));
+    cuerpo.append(filaGrupo);
+
+    for (const r of reporte.resultados.filter((x) => x.grupo === grupo)) {
+      const fila = document.createElement('tr');
+      fila.dataset.estado = r.estado;
+      fila.append(
+        crearCelda('th', r.id, { scope: 'row' }),
+        crearCelda('td', r.descripcion),
+        crearCelda('td', mostrarNumero(r.esperado), { class: 'numero' }),
+        crearCelda('td', mostrarNumero(r.obtenido), { class: 'numero' }),
+        crearCelda('td', mostrarNumero(r.diferencia), { class: 'numero' }),
+        crearCelda('td', r.estado, { class: 'estado' }),
+        crearCelda('td', r.mensaje ?? ''),
+      );
+      cuerpo.append(fila);
+    }
+  }
+
+  contenedor.replaceChildren(tabla);
 }
