@@ -128,15 +128,36 @@ export function renderizarTabla(filas, modo) {
 
 /**
  * Inserta los textos de content.js en el HTML:
- *  - [data-content="ruta"]        → textContent = obtenerTexto(ruta)       (si no es undefined)
- *  - [data-content-lista="ruta"]  → un <li> por cada string del arreglo   (si no está vacío)
+ *  - [data-content="ruta"]        → textContent = texto, si obtenerTexto(ruta) devuelve un string.
+ *  - [data-content-lista="ruta"]  → reemplaza los hijos por un <li> por cada string del arreglo.
+ * Si obtenerTexto devuelve undefined (clave inexistente o vacía), el elemento conserva su
+ * texto de respaldo del HTML. Los items de lista que no son string se omiten.
+ *
+ * Ojo: textContent reemplaza TODO el contenido del elemento, así que un [data-content]
+ * debe contener solo texto (para mezclar texto y controles, envolver el texto en un <span>).
  *
  * @param {(ruta: string) => (string | string[] | undefined)} obtenerTexto Función de content.js.
  * @returns {void}
  */
 export function renderizarContenido(obtenerTexto) {
-  // TODO: [Camilo Sepúlveda] querySelectorAll(SELECTORES.contenido / contenidoLista) y conservar respaldo si undefined.
-  throw new NoImplementadoError('uiController.renderizarContenido');
+  for (const elemento of document.querySelectorAll(SELECTORES.contenido)) {
+    const texto = obtenerTexto(elemento.dataset.content);
+    if (typeof texto === 'string') elemento.textContent = texto;
+  }
+
+  for (const lista of document.querySelectorAll(SELECTORES.contenidoLista)) {
+    const items = obtenerTexto(lista.dataset.contentLista);
+    if (!Array.isArray(items)) continue;
+
+    const fragmento = document.createDocumentFragment();
+    for (const item of items) {
+      if (typeof item !== 'string') continue;
+      const li = document.createElement('li');
+      li.textContent = item;
+      fragmento.append(li);
+    }
+    lista.replaceChildren(fragmento);
+  }
 }
 
 /**
@@ -151,14 +172,18 @@ export function renderizarComandosGeoGebra(comandos) {
 }
 
 /**
- * Muestra (o limpia, si mensaje es '') el aviso en #mensaje-error (role="alert").
+ * Muestra el aviso en #mensaje-error (role="alert"), o lo oculta si mensaje es ''.
+ * El texto se asigna con textContent, así que un mensaje de error nunca se interpreta como HTML.
  *
- * @param {string} mensaje
+ * @param {string} mensaje Texto del aviso; '' lo limpia y agrega el atributo hidden.
  * @returns {void}
  */
 export function mostrarError(mensaje) {
-  // TODO: [Camilo Sepúlveda] Asignar textContent y alternar el atributo hidden.
-  throw new NoImplementadoError('uiController.mostrarError');
+  const aviso = document.querySelector(SELECTORES.error);
+  if (!aviso) return;
+
+  aviso.textContent = mensaje;
+  aviso.hidden = mensaje === '';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

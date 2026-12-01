@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-11-20 · primer análisis de SonarCloud: hash SRI verificado (A-11) y ARIA del gráfico y la tabla (A-26) |
+| **Última actualización** | 2026-11-30 · Camilo: SRI de Chart.js aplicado (A-11 resuelto) y textos de `content.js` visibles en la página (A-09) |
 | **Versión auditada** | `v0.1.0` (andamiaje, commit `c03f153`) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -73,7 +73,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-08 | 🟠 | QA | El patrón sugerido para X5 convierte un PENDIENTE en FALLA | Maximiliano | Pendiente |
 | A-09 | 🟠 | UX | Las tarjetas de duplicación y de tasa no cambian al mover el aporte `M` | Logan + Camilo | 🟨 Parcial |
 | A-10 | 🟠 | Accesibilidad | `aria-live` sobre toda la sección de resultados | Camilo | Pendiente |
-| A-11 | 🟠 | Seguridad | Chart.js se carga desde el CDN sin `integrity` (SRI) | Camilo | Pendiente |
+| A-11 | 🟠 | Seguridad | Chart.js se carga desde el CDN sin `integrity` (SRI) | Camilo | ✅ Resuelto · 2026-11-30 |
 | A-12 | 🟠 | Repo | No había CI que corriera las pruebas | Los 4 | ✅ Resuelto · 2026-11-20 · PR #2 |
 | A-13 | 🟠 | Repo | GitHub Pages no está activado (el README promete la URL) | Logan | ✅ Resuelto · 2026-11-20 |
 | A-14 | 🟡 | UI | Detalles de `Intl.NumberFormat` en los formateadores | Camilo | Pendiente |
@@ -154,7 +154,8 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 - **Evidencia:** `tiempoDuplicacion` y `tasaParaDuplicar` son del escenario **sin aportes** (Etapa 2, respuestas 1 y 3). Al mover el slider de `M`, esas tarjetas no cambian y la persona puede creer que es un error.
 - **Solución:** Logan escribe `resultados.duplicacion.nota` y `resultados.tasaRequerida.nota` en `content.js` aclarando «Escenario sin aportes: no depende del aporte mensual». Camilo evalúa agregar «(sin aportes)» en el título de la tarjeta.
 - **Hecho (2026-11-20):** las dos notas ya están en `content.js` y empiezan con «Escenario sin aportes: depende solo de la tasa / del plazo, no del capital ni del aporte mensual».
-- **Falta (Camilo):** que `renderizarContenido` muestre las notas y decidir si el título lleva «(sin aportes)».
+- **Hecho (2026-11-30):** `renderizarContenido` ya está implementado y `main.js` lo llama al cargar, así que las dos notas se ven en las tarjetas (comprobado en Edge).
+- **Falta (Camilo):** decidir si el título de esas tarjetas lleva «(sin aportes)» (tarea P3).
 
 ### A-10 · `aria-live` sobre toda la sección de resultados 🟠
 
@@ -171,6 +172,9 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
   ```
 
 - **Cómo se verificó el hash (2026-11-20):** el `chart.umd.js` del CDN es idéntico byte a byte al del paquete oficial de npm (`npm pack chart.js@4.4.1`), y su SHA-256 coincide con el que publica la API de jsDelivr. El SHA-384 se calculó sobre ese archivo. Si algún día se cambia la versión de Chart.js, hay que recalcular el hash.
+- **Resuelto (2026-11-30):** la línea quedó en `index.html:16`, en lugar del `TODO`.
+  - Antes de aplicarlo, el hash se volvió a calcular sobre el archivo descargado del CDN (`openssl dgst -sha384 -binary | openssl base64 -A`) y coincide.
+  - En Edge (headless), la página carga Chart.js con el `integrity` (`typeof Chart === 'function'`). Si el hash no coincidiera, el navegador bloquearía el script.
 
 ### A-12 · Sin integración continua 🟠 · ✅
 
@@ -365,11 +369,11 @@ Su trabajo desbloquea a todos: conviene que suba la **entrega 1 lo antes posible
 
 Puede empezar **ya** con HTML y CSS. Conecta `simular()` cuando el motor esté en `dev`.
 
-- [ ] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1).
-- [ ] **P1** · Pegar en `index.html:16` la línea con el `integrity` de Chart.js que está en A-11. Ya está verificada, son 2 minutos y cierra la única vulnerabilidad de SonarCloud.
+- [x] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1). ✅ 2026-11-30
+- [x] **P1** · Pegar en `index.html:16` la línea con el `integrity` de Chart.js que está en A-11. Ya está verificada, son 2 minutos y cierra la única vulnerabilidad de SonarCloud. ✅ 2026-11-30
 - [ ] **P1** · `styles.css`: tokens, layout, componentes, utilidades y responsive.
 - [ ] **P1** · `uiController.js`:
-  - `renderizarContenido` (desbloquea los textos de Logan) y `mostrarError`.
+  - `renderizarContenido` (desbloquea los textos de Logan) y `mostrarError`. ✅ 2026-11-30 (y `main.js` ya llama a `renderizarContenido` al cargar)
   - Los formateadores (A-14).
   - `inicializarUI`, `leerParametros` y `establecerParametros`.
 - [ ] **P2** · `main.js`: `iniciar`, `recalcular`, `renderizarFilas` y `alCambiarModoTabla` (cuando `simular()` esté en `dev`).
@@ -461,3 +465,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-11-20 | Logan Silva + Claude (Opus 5.5) | Se borran las ramas remotas `chore/scaffolding` y `chore/auditoria-gobernanza`, ya integradas en `dev` (comprobado antes de borrar). Solo quedan `dev` y `main`. A-20 queda solo con `LICENSE`. | push a `dev` |
 | 2026-11-20 | Logan Silva + Claude (Opus 5.5) | Primer análisis de SonarCloud: Quality Gate en verde, 1 vulnerabilidad y 65 *code smells* (61 son `TODO` e imports del andamiaje). A-11 queda con el hash SRI de Chart.js verificado contra npm y jsDelivr, y es tarea P1 de Camilo. Se agrega A-26 (ARIA del `canvas` y de la tabla). SonarCloud se suma al README §6 y a la revisión posterior al push de `AGENTS.md`. | push a `dev` |
 | 2026-11-23 | Logan Silva + Claude (Opus 5.5) | Se agrega `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`: 11 diapositivas en el orden del enunciado de la Etapa 3, notas del orador por integrante, cifras verificadas (§6), mapa TFL sobre la malla oficial de INACAP y 8 referencias APA 7. Se abre A-27 (🔴, parcial) con lo que falta confirmar y la captura real de la app. La presentación de la Etapa 2 queda igual. | push a `dev` |
+| 2026-11-30 | Camilo Sepúlveda + Claude (Opus 5.5) | `index.html` carga Chart.js con `integrity` (SHA-384 recalculado y coincidente), lo que cierra A-11, la única vulnerabilidad de SonarCloud. `uiController.js`: `renderizarContenido` y `mostrarError` implementados. `main.js`: `iniciar()` ya muestra los textos de `content.js`; los pasos 2 a 4 siguen pendientes. Comprobado en Edge: Chart.js carga, los 50 textos y las 6 listas se ven, y no queda ningún `data-content` vacío. A-09 sigue parcial: falta solo el título «(sin aportes)». | push a `dev` |

@@ -85,13 +85,15 @@ function alCambiarModoTabla(modo) {
  * @returns {void}
  */
 function iniciar() {
+  // 1. Textos de content.js (no depende del motor ni del gráfico).
+  renderizarContenido(obtenerTexto);
+
   // TODO: [Camilo Sepúlveda]
-  //  1. renderizarContenido(obtenerTexto)
   //  2. crearGrafico(document.querySelector('#grafico-saldos'), CONTENIDO.grafico)
   //     (si window.Chart no existe → mostrarError y continuar sin gráfico)
   //  3. inicializarUI({ alCambiarParametros: recalcular, alCambiarModoTabla })
   //  4. recalcular(PARAMETROS_INICIALES)
-  throw new NoImplementadoError('main.iniciar');
+  throw new NoImplementadoError('main.iniciar (pasos 2 a 4)');
 }
 
 try {

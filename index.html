@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- Chart.js (script clásico, expone window.Chart). `defer` garantiza que cargue antes que main.js. -->
-  <!-- TODO: [Camilo Sepúlveda] Agregar atributo integrity (SRI) con el hash publicado por jsDelivr. -->
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" crossorigin="anonymous"></script>
+  <!-- integrity (SRI): SHA-384 de chart.umd.js 4.4.1 (AUDITORIA · A-11). Si cambia la versión, recalcular el hash. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
