@@ -64,7 +64,9 @@ function recalcular(parametros) {
   //  2. renderizarResumen(resultado.resumen)
   //  3. actualizarGrafico(resultado.serieMensual)
   //  4. renderizarFilas()
-  //  5. renderizarComandosGeoGebra(generarComandosGeoGebra(resultado.serieMensual, parametros))
+
+  // 5. Comandos para verificar ambas curvas en GeoGebra, con los parámetros que usó la simulación.
+  renderizarComandosGeoGebra(generarComandosGeoGebra(resultado.serieMensual, resultado.parametros));
 }
 
 /**

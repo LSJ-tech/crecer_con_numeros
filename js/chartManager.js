@@ -77,23 +77,90 @@ export function actualizarGrafico(serieMensual) {
   throw new NoImplementadoError('chartManager.actualizarGrafico');
 }
 
+/** Decimales de los montos en los comandos de GeoGebra (centavos). */
+const DECIMALES_MONTO = 2;
+
+/** Decimales de la tasa anual en los comandos de GeoGebra (r ya viene en decimal: 0.05). */
+const DECIMALES_TASA = 10;
+
+/**
+ * Escribe un número como lo lee GeoGebra: punto decimal, sin separador de miles y sin
+ * ceros sobrantes. Ej.: 1051161.897881733 con 2 decimales → "1051161.9".
+ *
+ * No es el formato que ve el usuario (ese lo hace uiController con es-CL): es texto
+ * para pegar en la barra de entrada de GeoGebra, que no acepta la coma decimal.
+ *
+ * @param {number} valor
+ * @param {number} decimales Máximo de decimales.
+ * @returns {string}
+ * @throws {RangeError} Si el valor no es finito (GeoGebra no tiene cómo representarlo).
+ */
+function numeroGeoGebra(valor, decimales) {
+  if (!Number.isFinite(valor)) {
+    throw new RangeError(`GeoGebra: el valor ${valor} no es un número finito.`);
+  }
+  // Number(...) quita los ceros sobrantes y convierte -0 en 0.
+  return String(Number(valor.toFixed(decimales)));
+}
+
+/**
+ * Lista de puntos (k, saldo) con la sintaxis de GeoGebra: "{(0, 1000000), (12, 1051161.9)}".
+ *
+ * @param {FilaMensual[]} filas
+ * @param {'saldoSinAportes' | 'saldoConAportes'} campo
+ * @returns {string}
+ */
+function listaDePuntos(filas, campo) {
+  const puntos = filas.map((fila) => `(${fila.k}, ${numeroGeoGebra(fila[campo], DECIMALES_MONTO)})`);
+  return `{${puntos.join(', ')}}`;
+}
+
 /**
  * Genera comandos para verificar las curvas en GeoGebra (usar punto decimal).
  *
- * Formato esperado de salida (Caso D):
- *   funcionSinAportes:   "f(x) = 1000000 (1 + 0.05 / 12)^x"
- *   iteracionConAportes: "L = IterationList(c (1 + 0.05 / 12) + 50000, c, {1000000}, 120)"
- *   puntosSinAportes:    "{(0, 1000000), (12, 1051161.9), …}"
- *   puntosConAportes:    "{(0, 1000000), (12, …), …}"
+ * Salida con el Caso D (P = 1.000.000, r = 5 %, M = 50.000, t = 10):
+ *   funcionSinAportes:   "f(x) = 1000000 * (1 + 0.05 / 12)^x"
+ *   iteracionConAportes: "L = IterationList(c * (1 + 0.05 / 12) + 50000, c, {1000000}, 120)"
+ *   puntosSinAportes:    "{(0, 1000000), (12, 1051161.9), …, (120, 1647009.5)}"
+ *   puntosConAportes:    "{(0, 1000000), (12, 1665104.67), …, (120, 9411123.47)}"
  *
- * @param {FilaMensual[]} serieMensual
- * @param {Parametros}    parametros
+ * - En las cuatro, x (o k) es el número de mes, igual que en el gráfico.
+ * - f(x) y L los calcula GeoGebra por su cuenta; las listas de puntos son los valores
+ *   de la simulación. Si los puntos caen sobre f(x) y coinciden con L, el cálculo está bien.
+ * - L(1) es el mes 0, así que el saldo del mes k es L(k + 1). Ej.: L(121) = C(120).
+ * - Las multiplicaciones llevan `*` explícito para que GeoGebra no lea `c (…)` como
+ *   una función llamada c.
+ * - Los puntos se redondean a centavos; f(x) y L usan los parámetros exactos.
+ * - El último mes siempre entra en las listas, aunque no sea múltiplo de `cadaMeses`.
+ *
+ * @param {FilaMensual[]} serieMensual Serie de largo n + 1 (k = 0..n), la misma del gráfico.
+ * @param {Parametros}    parametros   Los parámetros con que se calculó la serie.
  * @param {number}        [cadaMeses=12] Submuestreo de puntos (12 = un punto por año).
  * @returns {ComandosGeoGebra}
+ * @throws {RangeError} Si `cadaMeses` no es un entero ≥ 1, si la serie está vacía
+ *   o si algún valor no es finito.
  */
 export function generarComandosGeoGebra(serieMensual, parametros, cadaMeses = 12) {
-  // TODO: [Camilo Sepúlveda] Construir los cuatro strings a partir de la serie y los parámetros.
-  throw new NoImplementadoError('chartManager.generarComandosGeoGebra');
+  if (!Number.isInteger(cadaMeses) || cadaMeses < 1) {
+    throw new RangeError(`cadaMeses debe ser un entero mayor o igual a 1 (llegó ${cadaMeses}).`);
+  }
+  if (serieMensual.length === 0) {
+    throw new RangeError('La serie mensual está vacía: no hay puntos que verificar.');
+  }
+
+  const capital = numeroGeoGebra(parametros.P, DECIMALES_MONTO);
+  const aporte = numeroGeoGebra(parametros.M, DECIMALES_MONTO);
+  const factor = `(1 + ${numeroGeoGebra(parametros.r, DECIMALES_TASA)} / 12)`;
+  const ultima = serieMensual.length - 1;
+  const meses = serieMensual[ultima].k; // n = 12·t, tomado de la misma serie que se dibuja
+  const filas = serieMensual.filter((fila, indice) => fila.k % cadaMeses === 0 || indice === ultima);
+
+  return {
+    funcionSinAportes: `f(x) = ${capital} * ${factor}^x`,
+    iteracionConAportes: `L = IterationList(c * ${factor} + ${aporte}, c, {${capital}}, ${meses})`,
+    puntosSinAportes: listaDePuntos(filas, 'saldoSinAportes'),
+    puntosConAportes: listaDePuntos(filas, 'saldoConAportes'),
+  };
 }
 
 /**

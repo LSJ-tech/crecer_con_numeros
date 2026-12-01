@@ -315,14 +315,22 @@ export function renderizarContenido(obtenerTexto) {
 }
 
 /**
- * Muestra los comandos de verificación GeoGebra en <pre id="geogebra-comandos">.
+ * Muestra los comandos de verificación GeoGebra en <pre id="geogebra-comandos">, uno por
+ * línea, en el orden de las instrucciones de content.js: f(x), L y las dos listas de puntos.
+ * El texto va con textContent; cada línea se pega tal cual en la barra de entrada de GeoGebra.
  *
  * @param {ComandosGeoGebra} comandos Generados por chartManager.generarComandosGeoGebra().
  * @returns {void}
  */
 export function renderizarComandosGeoGebra(comandos) {
-  // TODO: [Camilo Sepúlveda] Unir los cuatro comandos con saltos de línea en textContent.
-  throw new NoImplementadoError('uiController.renderizarComandosGeoGebra');
+  const destino = document.querySelector(SELECTORES.geogebra);
+  if (!destino) return;
+  destino.textContent = [
+    comandos.funcionSinAportes,
+    comandos.iteracionConAportes,
+    comandos.puntosSinAportes,
+    comandos.puntosConAportes,
+  ].join('\n');
 }
 
 /**
