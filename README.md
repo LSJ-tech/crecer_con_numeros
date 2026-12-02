@@ -9,7 +9,7 @@
 
 **Calculadora web de crecimiento de capitales.** Un simulador interactivo, gratuito y sin instalación que convierte sucesiones, funciones exponenciales y logaritmos en decisiones de ahorro concretas.
 
-> **Estado:** 🚧 andamiaje inicial (`v0.1.0`). Los módulos contienen contratos, JSDoc y `TODO` por responsable; la lógica todavía no está implementada.
+> **Estado:** 🚧 desarrollo en `dev`. El motor matemático ya está implementado y pasa los 32 casos de validación; la integración final de la interfaz y la verificación cruzada del equipo siguen en curso.
 >
 > **Auditoría y tareas:** el estado del proyecto, los hallazgos abiertos y las tareas de cada integrante por prioridad están en **[AUDITORIA.md](AUDITORIA.md)**.
 >
@@ -27,6 +27,7 @@ Proyecto de la asignatura **MVFM01** de Ingeniería en Informática en **INACAP*
 6. [Guía rápida](#6-guía-rápida)
 7. [Flujo de trabajo Git](#7-flujo-de-trabajo-git)
 8. [Hoja de ruta](#8-hoja-de-ruta)
+   - [Aporte de Gianni: motor matemático](#aporte-de-gianni-motor-matemático-2026-12-01)
 9. [Referencias](#9-referencias)
 10. [Licencia y uso](#10-licencia-y-uso)
 
@@ -263,7 +264,7 @@ Definidos con JSDoc en [`js/contracts.js`](js/contracts.js) (VS Code los usa par
 | `ResumenSimulacion` | `i, n, montoSinAportes, valorFuturoAportes, montoConAportes, totalAportado, interesGenerado, tiempoDuplicacion, regla72, tasaParaDuplicar, tasaMensualParaDuplicar`. |
 | `ResultadoSimulacion` | `{ parametros, resumen, serieMensual }`, la salida de `mathEngine.simular()`. |
 
-Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reproducen el Caso D), `MODOS_TABLA`, `FORMATO` y `NoImplementadoError`, que lanzan los stubs y que el validador reporta como **PENDIENTE**.
+Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reproducen el Caso D), `MODOS_TABLA`, `FORMATO` y `NoImplementadoError`, que el validador reporta como **PENDIENTE** cuando una operación todavía no está implementada.
 
 ### 4.5 Contrato DOM
 
@@ -382,8 +383,8 @@ Comandos completos, convención de commits, orden de integración y resolución 
 Resumen por entregable. El detalle por persona y prioridad está en [AUDITORIA.md §5](AUDITORIA.md#5-tareas-por-integrante-en-orden-de-prioridad).
 
 - [x] **Repositorio:** rama `dev` como rama de trabajo, CI y auditoría inicial (PR #2).
-- [ ] **Los 4:** cerrar los hallazgos 🔴 de [AUDITORIA.md](AUDITORIA.md) (A-01, A-04, A-05).
-- [ ] **Gianni:** funciones de `mathEngine.js` → casos A–E en **OK**.
+- [ ] **Los 4:** cerrar el hallazgo 🔴 pendiente de [AUDITORIA.md](AUDITORIA.md) (A-01; A-04 y A-05 ya están resueltos).
+- [x] **Gianni:** funciones de `mathEngine.js` → casos A–E y X en **OK**. ✅ 2026-12-01
 - [x] **Maximiliano:** `validator.js` + casos borde (grupo X) → `npm test` y `tests/test.html` operativos.
 - [x] **Logan:** textos de `content.js` (contexto, fórmulas, supuestos, referencias APA) y `obtenerTexto()`.
 - [x] **Logan:** presentación de la Etapa 3 en `docs/` (11 diapositivas y notas del orador).
@@ -391,6 +392,22 @@ Resumen por entregable. El detalle por persona y prioridad está en [AUDITORIA.m
 - [ ] **Camilo:** controles sincronizados, tarjetas, tabla mensual/anual y gráfico de dos curvas.
 - [ ] **Camilo + Maximiliano:** verificar ambas curvas contra GeoGebra (Caso D).
 - [ ] **Los 4:** prueba cruzada (cada uno ejecuta y explica el producto completo), pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages.
+
+### Aporte de Gianni: motor matemático (2026-12-01)
+
+Se implementaron en `js/mathEngine.js` las 14 funciones del contrato:
+
+- Conversión de tasa anual nominal a mensual y plazo de años a meses.
+- Capitalización sin aportes, paso de la recurrencia con aportes al final de cada mes y series mensuales.
+- Valor futuro de los aportes, monto final con y sin aportes y el caso de tasa 0 % (`S = M·n`).
+- Tiempo exacto de duplicación, Regla del 72 y tasa anual y mensual necesarias para duplicar.
+- Validación de parámetros según `LIMITES`, simulación completa con resumen y filas mensuales, y extracción de filas anuales.
+
+Las funciones son puras, trabajan con tasas decimales y montos sin redondear. Las entradas inválidas lanzan `RangeError` con el nombre del parámetro; las series y saldos se limitan al plazo máximo del proyecto (40 años / 480 meses). `tiempoDuplicacion(0)` y `regla72(0)` devuelven `Infinity`.
+
+**Verificación:** con Node.js 26.14.0, `npm test` terminó con **32 casos: 32 OK · 0 FALLA · 0 PENDIENTE · 0 ERROR**. El Caso D entregó un monto final de `$9.411.123,47`, total aportado de `$7.000.000` e interés generado de `$2.411.123,47`; la forma cerrada y la recurrencia difieren en menos de un centavo.
+
+**Insumos para el video de la semana 5:** para el Caso D, los aportes mensuales suman `$6.000.000`; al agregar el capital inicial de `$1.000.000`, el total aportado es `$7.000.000`. El monto final es `$9.411.123,47`, por lo que el interés generado es `$2.411.123,47`. Usar la presentación corregida [`docs/Presentacion_Crecer_con_numeros.pptx`](docs/Presentacion_Crecer_con_numeros.pptx). La grabación y la verificación conjunta con Maximiliano/Camilo siguen pendientes.
 
 ## 9. Referencias
 

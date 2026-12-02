@@ -17,8 +17,8 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-12-01 · Camilo: comandos de verificación en GeoGebra (`generarComandosGeoGebra` y `renderizarComandosGeoGebra`), probados en GeoGebra con el caso D; queda la verificación con Maximiliano |
-| **Versión auditada** | `v0.1.0` (andamiaje, commit `c03f153`) |
+| **Última actualización** | 2026-12-01 · Gianni: motor matemático implementado y 32/32 casos de validación OK; quedan la coordinación con Maximiliano y la verificación cruzada |
+| **Versión auditada** | `v0.1.0` (desarrollo en `dev`; motor implementado y validado localmente) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
 ## Índice
@@ -56,7 +56,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 
 1. **Repositorio:** Maximiliano aún no tiene acceso (A-01).
 2. **Coherencia académica:** ✅ resuelta el 2026-11-20. La presentación y las Tablas de las Etapas 1 y 2 ya describen el mismo producto, con las mismas fórmulas, cifras y referencias (A-04, A-05, A-18). Falta que el video use la presentación y la frase corregida.
-3. **Ruta crítica:** el motor matemático está sin implementar (A-23), y de él dependen la validación y la interfaz.
+3. **Ruta crítica:** ✅ el motor matemático ya está implementado y los 32 casos de validación están OK (A-23). Falta la verificación cruzada de las curvas con el equipo.
 4. **Etapa 3 (2026-11-23):** la presentación de 11 diapositivas ya está en `docs/` (A-27). Faltan la captura real de la app, que el grupo confirme la Gantt, el mapa TFL y el reparto, y grabar el video.
 
 ## 3. Hallazgos
@@ -85,7 +85,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-20 | 🟡 | Repo | Nombres `(1)` en `docs/`, falta `LICENSE` y no se borró la rama `chore/scaffolding` | Logan | 🟨 Parcial |
 | A-21 | 🟡 | Privacidad | Repo público con correos institucionales en los commits | Cada integrante | Pendiente (opcional) |
 | A-22 | 🟡 | Contenido | `content.js`: 14 textos y 6 listas vacías | Logan | ✅ Resuelto · 2026-11-20 |
-| A-23 | 🟠 | Motor | `mathEngine.js` sin implementar (14 funciones): es la ruta crítica | Gianni | Pendiente |
+| A-23 | 🟠 | Motor | `mathEngine.js` sin implementar (14 funciones): es la ruta crítica | Gianni | ✅ Resuelto · 2026-12-01 |
 | A-24 | 🟠 | Repo | `main` y `dev` sin protección: cualquiera puede subir a `main` o hacer force-push | Los 4 | ⚠️ Riesgo aceptado · 2026-11-20 |
 | A-25 | 🟡 | Docs | Etapa 2: la cursiva de las fuentes estaba guardada con un formato inválido de Word | Logan | ✅ Resuelto · 2026-11-20 |
 | A-26 | 🟡 | Accesibilidad | SonarCloud: el `canvas` del gráfico y el contenedor de la tabla usan atributos ARIA que marca como *code smell* | Camilo | Pendiente |
@@ -271,11 +271,12 @@ Comprobado en Node 22 con `es-CL`:
   - Se comprobó con un script en Node: las 50 claves `data-content` y las 6 `data-content-lista` del HTML devuelven texto, no hay HTML en los textos, las referencias y los supuestos son idénticos a los del README, y las cifras citadas coinciden con las fórmulas.
   - `sitio.pie` incluye la institución, INACAP (A-19).
 
-### A-23 · Motor matemático sin implementar (ruta crítica) 🟠
+### A-23 · Motor matemático sin implementar (ruta crítica) 🟠 · ✅
 
 - **Evidencia:** las 14 funciones de `js/mathEngine.js` lanzan `NoImplementadoError`. Mientras eso siga así, todos los casos de Maximiliano quedan en PENDIENTE y Camilo no puede mostrar resultados.
 - **Solución:** entregas pequeñas en el orden de §5 (Gianni), empezando por las que desbloquean más casos.
 - **Nota (2026-11-30):** la interfaz ya llama a `simular()` al cargar y en cada cambio de un control. Mientras el motor no exista, la página muestra el aviso rojo «mathEngine.simular: no implementado todavía» bajo los parámetros. Desaparece solo cuando `simular()` devuelve un resultado.
+- **Resuelto (2026-12-01):** Gianni implementó las 14 funciones en `js/mathEngine.js`: cálculos sin/con aportes, duplicación, validación, simulación y resumen anual. Con Node.js 26.14.0, `npm test` terminó con **32 casos: 32 OK · 0 FALLA · 0 PENDIENTE · 0 ERROR**. El Caso D produce `$9.411.123,47` de monto final, `$7.000.000` aportados y `$2.411.123,47` de interés generado. El cálculo cerrado y la recurrencia coinciden dentro de la tolerancia de 0,01 CLP; `simular()` ya no lanza `NoImplementadoError`.
 
 ### A-25 · Cursiva inválida en las fuentes de la Etapa 2 🟡 · ✅
 
@@ -348,27 +349,27 @@ Cada integrante trabaja su lista **de arriba hacia abajo**. Cuando termina una t
 
 Su trabajo desbloquea a todos: conviene que suba la **entrega 1 lo antes posible**. Reglas del motor: funciones puras, sin DOM, **sin redondear** y tasas en decimal.
 
-- [ ] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1).
-- [ ] **P1** · **Entrega 1, sin aportes** (A-23):
+- [x] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1). ✅ 2026-12-01
+- [x] **P1** · **Entrega 1, sin aportes** (A-23). ✅ 2026-12-01
   - `tasaMensual`, `mesesTotales` y `saldoSinAportes`.
   - `montoFinalSinAportes`, reutilizando `saldoSinAportes(P, r, 12 * t)`.
   - Pasan a OK los casos A1–A4, D1 y E1–E5.
-- [ ] **P1** · **Entrega 2, logaritmos** (A-23):
+- [x] **P1** · **Entrega 2, logaritmos** (A-23). ✅ 2026-12-01
   - `tiempoDuplicacion` con `Math.log1p(r / 12)`. Con r = 0 debe dar `Infinity`, nunca `NaN`.
   - `regla72`.
   - `tasaParaDuplicar`, que lanza `RangeError` si t ≤ 0.
   - Pasan a OK los casos B1–B5 y C1–C3.
-- [ ] **P2** · **Entrega 3, con aportes** (A-23):
+- [x] **P2** · **Entrega 3, con aportes** (A-23). ✅ 2026-12-01
   - `siguienteSaldo` y `serieSaldos`.
   - `valorFuturoAportes`, **con el caso i = 0 → M·n**. Sin ese caso la fórmula da `NaN`.
   - `montoFinalConAportes`.
   - Pasan a OK los casos D2–D4.
-- [ ] **P2** · **Entrega 4, API** (A-23):
+- [x] **P2** · **Entrega 4, API** (A-23). ✅ 2026-12-01
   - `validarParametros`: `Number.isFinite`, rangos de `LIMITES`, `Number.isInteger(t)`, y mensajes que nombren el parámetro.
   - `simular` y `resumenAnual`.
   - Pasan a OK los casos D5, D6 y el grupo X.
 - [ ] **P2** · Acordar con Maximiliano el comportamiento en los casos borde (A-07, A-08).
-- [ ] **P3** · Preparar el **video de la semana 5** (bitácora de la Etapa 2):
+- [x] **P3** · Preparar los datos y la explicación para el **video de la semana 5** (bitácora de la Etapa 2). ✅ 2026-12-01; grabación y verificación grupal pendientes:
   - Usar los números reales del producto.
   - Decir correctamente la frase de los $6.000.000 (A-05).
   - Usar la presentación corregida: `docs/Presentacion_Crecer_con_numeros.pptx` (A-04).
@@ -497,3 +498,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Casos borde (grupo X)** en `tests/validationCases.js`: X1 (recurrencia con M = 0 = C(k), k = 0..120, tolerancia 1e-6), X2 (tasa 0 % → S = M·n), X3a y X3b (`tiempoDuplicacion(0)` y `regla72(0)` → `Infinity`), X4 (13 filas con t = 1), X5a y X5b (`RangeError` con t = 0 y con P < 0, A-08 resuelto), X6 (11 filas anuales con t = 10) y X7 (tiempo exacto < Regla del 72 con r = 5 %). Las condiciones de sí/no devuelven 1 o 0, y se agregaron las unidades `cantidad` y `condición` al tipo del caso. Comprobado: `npm test` → 32 PENDIENTE y código 0 con el motor actual; con un motor de prueba completo fuera del repo, 32/32 en OK (diferencia real de X1: 9,3e-10) y 12/12 errores típicos detectados (falta el caso i = 0, mes 0 ausente, sin validar t = 0, Regla del 72 mal calculada, entre otros). | push a `dev` |
 | 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Reporte en el navegador:** `renderizarReporte` dibuja una tabla con un bloque por grupo (A–E, X), columnas ID, descripción, esperado, obtenido, diferencia (sin redondear), estado y detalle, solo con `textContent`. `tests/test.html` tiene colores por estado (claro y oscuro), una leyenda, el resumen con el color del peor resultado y el aviso si la validación no se puede ejecutar; el estado siempre va escrito, no solo con color. Comprobado en Edge: con el motor actual, 32 filas PENDIENTE; con un motor de prueba fuera del repo con 3 errores a propósito, 29 OK · 1 FALLA (B3) · 1 ERROR (X2) · 1 PENDIENTE (X6), igual que en `npm test`; a 390 px la página no se desplaza a lo ancho (solo la tabla, dentro de su caja). Casilla de Maximiliano marcada en la Hoja de ruta del README (§8); hay que avisarle a Logan. | push a `dev` |
 | 2026-12-01 | Camilo Sepúlveda + Claude (Opus 5.5) | **GeoGebra:** `chartManager.generarComandosGeoGebra` arma las 4 líneas: `f(x)` (sin aportes), `L = IterationList(…)` (con aportes, mes a mes) y una lista de puntos por curva con un punto por año, incluido siempre el último mes. Los números van con punto decimal, sin separador de miles y con los montos de los puntos redondeados a centavos. Las multiplicaciones llevan `*` explícito, a diferencia del ejemplo de `contracts.js`, que no cambia: así GeoGebra no lee `c (…)` como una función. Lanza `RangeError` si `cadaMeses` no es un entero ≥ 1, si la serie está vacía o si hay un valor no finito. `uiController.renderizarComandosGeoGebra` muestra una línea por comando con `textContent`. `main.js` hace el paso 5 de `recalcular`. Comprobado con una serie del caso D calculada aparte (no usa `mathEngine`): 20/20 comprobaciones en Node; en GeoGebra real (calculadora gráfica en Edge), las 4 líneas aceptadas, `Length(L)` = 121, `L(121)` = 9.411.123,47 (D4), `f(120)` = 1.647.009,50 (D1) y diferencia máxima entre los puntos y f o L menor a 0,005 (el redondeo a centavos). En la página, el bloque se ve bien y no desborda. Falta la verificación con Maximiliano cuando `simular()` esté en `dev`. | push a `dev` |
+| 2026-12-01 | Gianni Antonietti + Copilot | **Motor matemático (A-23):** implementadas las 14 funciones de `js/mathEngine.js`, con validación de rangos, capitalización, recurrencia/valor futuro de aportes, casos de tasa 0 %, logaritmos de duplicación, `simular()` y `resumenAnual()`. README §8 registra los resultados y los datos correctos del Caso D para el video. Comprobado con Node.js 26.14.0: `npm test` → 32 OK · 0 FALLA · 0 PENDIENTE · 0 ERROR. | README §8 |
