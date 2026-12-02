@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-12-01 · Gianni: motor matemático implementado y 32/32 casos de validación OK; quedan la coordinación con Maximiliano y la verificación cruzada |
+| **Última actualización** | 2026-12-01 · Maximiliano: curvas del caso D verificadas contra los comandos GeoGebra de la app con el motor real (15/15) y A-01 cerrado; antes, Gianni: motor implementado y 32/32 casos OK |
 | **Versión auditada** | `v0.1.0` (desarrollo en `dev`; motor implementado y validado localmente) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -63,7 +63,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 
 | ID | Sev. | Área | Hallazgo | Dueño | Estado |
 |---|:---:|---|---|---|---|
-| A-01 | 🔴 | Repo | Maximiliano no tiene acceso: su invitación está pendiente | Maximiliano | Pendiente |
+| A-01 | 🔴 | Repo | Maximiliano no tiene acceso: su invitación está pendiente | Maximiliano | ✅ Resuelto · 2026-12-01 |
 | A-02 | 🔴 | Repo | No existía `dev` y la rama por defecto era `main` | Logan | ✅ Resuelto · 2026-11-20 · PR #2 |
 | A-03 | 🔴 | Repo | `CODEOWNERS` con un solo dueño por archivo habría bloqueado los PR | Los 4 | ⛔ Descartado · 2026-11-20 |
 | A-04 | 🔴 | Docs | La presentación (`.pptx`) describe otro producto, con otras referencias y otro cronograma | Logan + Gianni | ✅ Resuelto · 2026-11-20 |
@@ -93,10 +93,11 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 
 ## 4. Detalle de cada hallazgo
 
-### A-01 · Maximiliano no tiene acceso al repositorio 🔴
+### A-01 · Maximiliano no tiene acceso al repositorio 🔴 · ✅
 
 - **Evidencia:** la invitación a `true-max-02` (permiso *write*) sigue pendiente desde el 2026-11-16. Mientras no la acepte, no puede hacer push.
 - **Solución:** Maximiliano acepta en <https://github.com/LSJ-tech/crecer_con_numeros/invitations> o desde el correo de GitHub. Las invitaciones vencen a los 7 días; si vence, Logan la reenvía en *Settings → Collaborators*.
+- **Resuelto (2026-12-01):** Maximiliano hizo push a `dev` desde su equipo (los 3 commits de QA del 2026-12-01) y GitHub los aceptó, con el CI en ✔. Tiene permiso de escritura.
 
 ### A-02 · Rama de trabajo `dev` 🔴 · ✅
 
@@ -376,13 +377,13 @@ Su trabajo desbloquea a todos: conviene que suba la **entrega 1 lo antes posible
 
 ### Maximiliano Montoya · validación y QA (ámbito `qa`)
 
-- [ ] **P1** · **Aceptar la invitación al repositorio** (A-01). Sin esto no puede hacer push. Vence a los 7 días de enviada (2026-11-16).
+- [x] **P1** · **Aceptar la invitación al repositorio** (A-01). Sin esto no puede hacer push. Vence a los 7 días de enviada (2026-11-16). ✅ 2026-12-01
 - [x] **P1** · Clonar el repo (o hacer `git pull`) y trabajar en `dev` (CONTRIBUTING §1). ✅ 2026-12-01
 - [x] **P1** · Implementar `dentroDeTolerancia` (aceptando `Infinity === Infinity`, A-07), `ejecutarCaso`, `ejecutarTodos` e `imprimirReporte`. ✅ 2026-12-01
 - [x] **P1** · Hacer que `tests/run.js` salga con código 1 ante un error real (A-06). ✅ 2026-12-01
 - [x] **P2** · Agregar los casos X1–X7 en `tests/validationCases.js`, relanzando lo que no sea `RangeError` (A-08). ✅ 2026-12-01 (9 casos: X3 y X5 quedaron en dos cada uno)
 - [x] **P2** · Implementar `renderizarReporte` y los estilos de `tests/test.html` por estado. ✅ 2026-12-01
-- [ ] **P3** · Con Camilo, verificar ambas curvas en GeoGebra (caso D).
+- [x] **P3** · Con Camilo, verificar ambas curvas en GeoGebra (caso D). ✅ 2026-12-01 (verificación numérica de los comandos que muestra la app con el motor real; la prueba pegando los comandos en GeoGebra la hizo Camilo)
 
 ### Camilo Sepúlveda · interfaz, gráfico e integración (ámbitos `ui` y `chart`)
 
@@ -499,3 +500,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Reporte en el navegador:** `renderizarReporte` dibuja una tabla con un bloque por grupo (A–E, X), columnas ID, descripción, esperado, obtenido, diferencia (sin redondear), estado y detalle, solo con `textContent`. `tests/test.html` tiene colores por estado (claro y oscuro), una leyenda, el resumen con el color del peor resultado y el aviso si la validación no se puede ejecutar; el estado siempre va escrito, no solo con color. Comprobado en Edge: con el motor actual, 32 filas PENDIENTE; con un motor de prueba fuera del repo con 3 errores a propósito, 29 OK · 1 FALLA (B3) · 1 ERROR (X2) · 1 PENDIENTE (X6), igual que en `npm test`; a 390 px la página no se desplaza a lo ancho (solo la tabla, dentro de su caja). Casilla de Maximiliano marcada en la Hoja de ruta del README (§8); hay que avisarle a Logan. | push a `dev` |
 | 2026-12-01 | Camilo Sepúlveda + Claude (Opus 5.5) | **GeoGebra:** `chartManager.generarComandosGeoGebra` arma las 4 líneas: `f(x)` (sin aportes), `L = IterationList(…)` (con aportes, mes a mes) y una lista de puntos por curva con un punto por año, incluido siempre el último mes. Los números van con punto decimal, sin separador de miles y con los montos de los puntos redondeados a centavos. Las multiplicaciones llevan `*` explícito, a diferencia del ejemplo de `contracts.js`, que no cambia: así GeoGebra no lee `c (…)` como una función. Lanza `RangeError` si `cadaMeses` no es un entero ≥ 1, si la serie está vacía o si hay un valor no finito. `uiController.renderizarComandosGeoGebra` muestra una línea por comando con `textContent`. `main.js` hace el paso 5 de `recalcular`. Comprobado con una serie del caso D calculada aparte (no usa `mathEngine`): 20/20 comprobaciones en Node; en GeoGebra real (calculadora gráfica en Edge), las 4 líneas aceptadas, `Length(L)` = 121, `L(121)` = 9.411.123,47 (D4), `f(120)` = 1.647.009,50 (D1) y diferencia máxima entre los puntos y f o L menor a 0,005 (el redondeo a centavos). En la página, el bloque se ve bien y no desborda. Falta la verificación con Maximiliano cuando `simular()` esté en `dev`. | push a `dev` |
 | 2026-12-01 | Gianni Antonietti + Copilot | **Motor matemático (A-23):** implementadas las 14 funciones de `js/mathEngine.js`, con validación de rangos, capitalización, recurrencia/valor futuro de aportes, casos de tasa 0 %, logaritmos de duplicación, `simular()` y `resumenAnual()`. README §8 registra los resultados y los datos correctos del Caso D para el video. Comprobado con Node.js 26.14.0: `npm test` → 32 OK · 0 FALLA · 0 PENDIENTE · 0 ERROR. | README §8 |
+| 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Verificación de curvas (caso D):** con el motor real de Gianni, la app (Edge) muestra los 4 comandos de GeoGebra sin aviso de error. Un script en Node fuera del repo evaluó `f(x)` y `L = IterationList(…)` tal como los escribe la página, sin usar `mathEngine`: 15/15 comprobaciones OK. Las dos listas traen los meses 0, 12, …, 120; `Length(L)` = 121; cada punto cae sobre su curva (diferencia máxima 0,005 por el redondeo a centavos); `f(120)` = 1.647.009,50 (D1), `L(121)` = 9.411.123,47 (D4), `f(12)` y `f(60)` coinciden con E5 y A1; y `f` y `L` coinciden con `simular()` en los 121 meses (diferencia 9,3e-10). Es una verificación numérica: la prueba pegando los comandos en GeoGebra la hizo Camilo con los mismos valores. `npm test` con el motor real: 32/32 OK. A-01 resuelto (el push de Maximiliano a `dev` funcionó). Casilla «Camilo + Maximiliano» marcada en el README §8; hay que avisarle a Logan. | push a `dev` |
