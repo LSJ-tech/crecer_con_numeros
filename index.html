@@ -46,7 +46,7 @@
       <h2 id="simulador-titulo" data-content="parametros.titulo">Parámetros</h2>
 
       <form id="form-parametros" class="parametros" novalidate>
-        <!-- TODO: [Camilo Sepúlveda] min/max/step se sobrescriben desde contracts.js (LIMITES) en uiController. -->
+        <!-- min/max/step de los controles: uiController los copia de LIMITES (contracts.js) al iniciar. -->
 
         <div class="control" data-control="P">
           <label for="p-numero" data-content="parametros.P.etiqueta">Capital inicial (P)</label>
@@ -95,8 +95,12 @@
     </section>
 
     <!-- 3. Resultados: tarjetas de resumen -->
-    <section id="resultados" class="seccion" aria-labelledby="resultados-titulo" aria-live="polite">
+    <section id="resultados" class="seccion" aria-labelledby="resultados-titulo">
       <h2 id="resultados-titulo" data-content="resultados.titulo">Resultados</h2>
+
+      <!-- A-10: anuncio breve para lectores de pantalla («Monto final: $…. Interés generado: $….»),
+           medio segundo después del último cambio. Las tarjetas no llevan aria-live. -->
+      <p id="anuncio-resultados" class="visualmente-oculto" aria-live="polite"></p>
 
       <!-- Cada tarjeta lleva la etiqueta de su escenario (A-09): azul = sin aportes, verde = con aportes.
            Las notas largas quedan plegadas en «¿Qué significa?». -->
@@ -219,7 +223,10 @@
       <h2 id="grafico-titulo" data-content="grafico.titulo">Saldo mes a mes</h2>
       <figure class="grafico">
         <div class="grafico__lienzo">
-          <canvas id="grafico-saldos" role="img" aria-label="Gráfico de líneas del saldo mes a mes: curva sin aportes y curva con aportes"></canvas>
+          <!-- A-26: texto alternativo dentro del canvas (forma que documenta Chart.js), sin role ni aria-label. -->
+          <canvas id="grafico-saldos">
+            <p>Gráfico de líneas del saldo mes a mes, sin aportes y con aportes. Los mismos valores están en la tabla de valores.</p>
+          </canvas>
         </div>
         <figcaption data-content="grafico.descripcion">Comparación del saldo sin aportes y con aportes mensuales.</figcaption>
       </figure>
@@ -237,11 +244,14 @@
 
       <fieldset class="tabla__modo">
         <legend data-content="tabla.vista">Vista</legend>
-        <label><input type="radio" name="modo-tabla" value="mensual" checked> <span data-content="tabla.modoMensual">Mensual</span></label>
-        <label><input type="radio" name="modo-tabla" value="anual"> <span data-content="tabla.modoAnual">Resumen anual</span></label>
+        <!-- A-15: la vista anual es la predeterminada (main.js la vuelve a marcar al iniciar). -->
+        <label><input type="radio" name="modo-tabla" value="mensual"> <span data-content="tabla.modoMensual">Mensual</span></label>
+        <label><input type="radio" name="modo-tabla" value="anual" checked> <span data-content="tabla.modoAnual">Resumen anual</span></label>
       </fieldset>
 
-      <div class="tabla__scroll" role="region" aria-labelledby="tabla-titulo" tabindex="0">
+      <!-- A-26: section en vez de un div con rol de región. El tabindex se mantiene porque el
+           contenedor tiene scroll y debe poder desplazarse con el teclado (WCAG 2.1.1). -->
+      <section class="tabla__scroll" aria-labelledby="tabla-titulo" tabindex="0">
         <table id="tabla-saldos">
           <caption data-content="tabla.caption">Saldo sin aportes y con aportes por periodo</caption>
           <thead>
@@ -257,7 +267,7 @@
             <!-- uiController.renderizarTabla() -->
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
 
     <!-- 7. Supuestos y limitaciones (obligatorio y siempre visible) -->

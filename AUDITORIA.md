@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-12-01 · Maximiliano: curvas del caso D verificadas contra los comandos GeoGebra de la app con el motor real (15/15) y A-01 cerrado; antes, Gianni: motor implementado y 32/32 casos OK |
+| **Última actualización** | 2026-12-01 · Camilo: interfaz completa con el motor real (tarjetas, gráfico de dos curvas y tabla anual/mensual) y accesibilidad (A-10, A-15, A-17 resueltos; A-26 parcial) |
 | **Versión auditada** | `v0.1.0` (desarrollo en `dev`; motor implementado y validado localmente) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -72,14 +72,14 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-07 | 🟠 | QA | El caso borde X3 (`Infinity`) nunca puede pasar con el contrato actual | Maximiliano | ✅ Resuelto · 2026-12-01 |
 | A-08 | 🟠 | QA | El patrón sugerido para X5 convierte un PENDIENTE en FALLA | Maximiliano | ✅ Resuelto · 2026-12-01 |
 | A-09 | 🟠 | UX | Las tarjetas de duplicación y de tasa no cambian al mover el aporte `M` | Logan + Camilo | ✅ Resuelto · 2026-12-01 |
-| A-10 | 🟠 | Accesibilidad | `aria-live` sobre toda la sección de resultados | Camilo | Pendiente |
+| A-10 | 🟠 | Accesibilidad | `aria-live` sobre toda la sección de resultados | Camilo | ✅ Resuelto · 2026-12-01 |
 | A-11 | 🟠 | Seguridad | Chart.js se carga desde el CDN sin `integrity` (SRI) | Camilo | ✅ Resuelto · 2026-11-30 |
 | A-12 | 🟠 | Repo | No había CI que corriera las pruebas | Los 4 | ✅ Resuelto · 2026-11-20 · PR #2 |
 | A-13 | 🟠 | Repo | GitHub Pages no está activado (el README promete la URL) | Logan | ✅ Resuelto · 2026-11-20 |
 | A-14 | 🟡 | UI | Detalles de `Intl.NumberFormat` en los formateadores | Camilo | ✅ Resuelto · 2026-11-30 |
-| A-15 | 🟡 | UI | La tabla mensual llega a 481 filas con 40 años | Camilo | Pendiente |
+| A-15 | 🟡 | UI | La tabla mensual llega a 481 filas con 40 años | Camilo | ✅ Resuelto · 2026-12-01 |
 | A-16 | 🟡 | UI | El slider de capital tiene 10.000 posiciones y le falta `aria-valuetext` | Camilo | 🟨 Parcial |
-| A-17 | 🟡 | UI | Los colores del gráfico no cambian si el sistema cambia de tema | Camilo | Pendiente |
+| A-17 | 🟡 | UI | Los colores del gráfico no cambian si el sistema cambia de tema | Camilo | ✅ Resuelto · 2026-12-01 |
 | A-18 | 🟡 | Docs | Citas APA: referencias sin cita en el texto y años sin a/b | Logan | ✅ Resuelto · 2026-11-20 |
 | A-19 | 🟡 | Docs | `TODO` del README: curso, institución, docente y enlace | Logan | ✅ Resuelto · 2026-11-20 |
 | A-20 | 🟡 | Repo | Nombres `(1)` en `docs/`, falta `LICENSE` y no se borró la rama `chore/scaffolding` | Logan | 🟨 Parcial |
@@ -88,7 +88,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-23 | 🟠 | Motor | `mathEngine.js` sin implementar (14 funciones): es la ruta crítica | Gianni | ✅ Resuelto · 2026-12-01 |
 | A-24 | 🟠 | Repo | `main` y `dev` sin protección: cualquiera puede subir a `main` o hacer force-push | Los 4 | ⚠️ Riesgo aceptado · 2026-11-20 |
 | A-25 | 🟡 | Docs | Etapa 2: la cursiva de las fuentes estaba guardada con un formato inválido de Word | Logan | ✅ Resuelto · 2026-11-20 |
-| A-26 | 🟡 | Accesibilidad | SonarCloud: el `canvas` del gráfico y el contenedor de la tabla usan atributos ARIA que marca como *code smell* | Camilo | Pendiente |
+| A-26 | 🟡 | Accesibilidad | SonarCloud: el `canvas` del gráfico y el contenedor de la tabla usan atributos ARIA que marca como *code smell* | Camilo + Logan | 🟨 Parcial |
 | A-27 | 🔴 | Docs | Etapa 3: el enunciado exige 11 diapositivas en orden fijo y la presentación de la Etapa 2 no las cubría | Logan + Los 4 | 🟨 Parcial |
 
 ## 4. Detalle de cada hallazgo
@@ -169,10 +169,13 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
   - El texto de la etiqueta sale de `content.js` (`grafico.serieSinAportes` / `serieConAportes`), sin claves nuevas.
   - Las notas siguen en cada tarjeta, dentro del desplegable «¿Qué significa?».
 
-### A-10 · `aria-live` sobre toda la sección de resultados 🟠
+### A-10 · `aria-live` sobre toda la sección de resultados 🟠 · ✅
 
 - **Evidencia:** `index.html`, `<section id="resultados" … aria-live="polite">`. Con cada movimiento del slider, un lector de pantalla volvería a leer las 4 tarjetas.
 - **Solución:** quitar `aria-live` de la sección y agregar un `<p class="visualmente-oculto" aria-live="polite">` con un resumen breve (ej.: «Monto final: $9.411.123»), actualizado con *debounce* de unos 500 ms cuando el slider se detiene.
+- **Resuelto (2026-12-01):** la sección ya no tiene `aria-live`. El nuevo `<p id="anuncio-resultados" class="visualmente-oculto" aria-live="polite">` recibe «Monto final: $…. Interés generado: $….» 500 ms después del último cambio (`uiController.anunciarResumen`), con los títulos de `content.js`. Al cargar la página no se anuncia nada.
+  - Comprobado en Edge: vacío antes de los 500 ms y con el texto correcto después.
+  - Es un selector nuevo del contrato DOM (README §4.5).
 
 ### A-11 · Chart.js sin SRI 🟠
 
@@ -214,9 +217,10 @@ Comprobado en Node 22 con `es-CL`:
   - Los valores no finitos muestran `—`, y `formatearAnios(Infinity)` muestra «No se duplica».
   - Comprobado en Node con 13 casos, todos OK: `$1.647.009`, `$1.647.009,50`, `$5.000`, `13,94 %`, `6,95 %`, `13,9 años`, `7,0 años`, `1 año`, `10 años`, `No se duplica`, entre otros.
 
-### A-15 · Tabla mensual de 481 filas 🟡
+### A-15 · Tabla mensual de 481 filas 🟡 · ✅
 
 - **Solución:** que la vista **anual** sea la predeterminada en la tabla, o paginar la vista mensual. El gráfico ya muestra el detalle mensual.
+- **Resuelto (2026-12-01):** la vista anual («Resumen anual», hasta 41 filas) es la predeterminada en `index.html` y en `main.js`. `uiController.establecerModoTabla` vuelve a marcar el radio al iniciar, por si el navegador recordó otra opción al recargar. La vista mensual sigue disponible: con 40 años dibuja 481 filas con un `DocumentFragment`.
 
 ### A-16 · Slider de capital 🟡
 
@@ -225,9 +229,14 @@ Comprobado en Node 22 con `es-CL`:
 - **Hecho (2026-11-30):** cada slider actualiza su `aria-valuetext` al moverse y al restablecer (`$1.000.000`, `5,00 %`, `10 años`). Comprobado en Edge. Además, el input numérico acepta valores entre los pasos del slider (ej.: `$1.234.567`).
 - **Falta:** decidir con el grupo si el slider de capital usa un paso mayor. Eso cambia `contracts.js`, así que hay que avisar antes (CONTRIBUTING §5).
 
-### A-17 · Colores del gráfico y tema 🟡
+### A-17 · Colores del gráfico y tema 🟡 · ✅
 
 - **Solución:** en `chartManager`, escuchar `matchMedia('(prefers-color-scheme: dark)').addEventListener('change', …)`, volver a leer las variables CSS y llamar a `grafico.update('none')`.
+- **Resuelto (2026-12-01):** `chartManager` hace exactamente eso (`aplicarColores`). Los colores de las curvas, los ejes y la leyenda salen de `styles.css`.
+  - En modo oscuro, las series pasaron a `#3b82f6` y `#10b981`. Las anteriores quedaban demasiado claras sobre `--color-superficie`: el validador de paletas de la guía de visualización marcó la banda de luminosidad.
+  - Las dos paletas (clara y oscura) pasan las 5 comprobaciones del validador: luminosidad, croma, separación para daltonismo (ΔE 24,9 en claro y 25,2 en oscuro, deuteranopía), visión normal y contraste ≥ 3:1 contra la superficie.
+  - Comprobado en Edge que el gráfico toma los colores correctos al cargar en claro y en oscuro.
+  - **No comprobado:** el cambio de tema con la página ya abierta, porque Edge sin ventana no permite cambiar el tema en ejecución. Basta con probarlo una vez a mano.
 
 ### A-18 · Citas APA 🟡 · ✅
 
@@ -310,6 +319,11 @@ Primer análisis de [SonarCloud](https://sonarcloud.io/project/overview?id=LSJ-t
 - **Solución propuesta:**
   - **Gráfico:** usar la otra forma que documenta Chart.js: quitar `role` y `aria-label` del `canvas` y poner dentro un texto alternativo, por ejemplo `<canvas id="grafico-saldos"><p>Gráfico de líneas del saldo mes a mes, sin aportes y con aportes. Los mismos valores están en la Tabla de valores.</p></canvas>`. El `figcaption` y la tabla ya entregan los datos.
   - **Tabla:** cambiar el `div` con `role="region"` por `<section class="tabla__scroll" aria-labelledby="tabla-titulo" tabindex="0">`, lo que cierra `S6819`. El `tabindex="0"` se mantiene. Si SonarCloud sigue marcando `S6845`, Logan lo marca como *Accepted* en SonarCloud con la razón «contenedor con scroll: necesita foco de teclado (WCAG 2.1.1)». Es la única excepción justificada.
+- **Hecho (2026-12-01, Camilo):** las dos soluciones propuestas, tal cual.
+  - El `canvas` ya no tiene `role` ni `aria-label` y lleva dentro un texto alternativo que remite a la tabla.
+  - El contenedor de la tabla es un `<section>` con `aria-labelledby` y `tabindex="0"`.
+  - SonarLint en VS Code ya no marca `S6819` ni `S6843`; solo queda `S6845` (el `tabindex`), como se esperaba.
+- **Falta (Logan):** marcar `S6845` como *Accepted* en SonarCloud con la razón de arriba. Camilo avisa al grupo antes, como pide AGENTS.md §5.
 
 ### A-27 · Presentación de la Etapa 3 🔴 · 🟨 Parcial
 
@@ -396,14 +410,15 @@ Puede empezar **ya** con HTML y CSS. Conecta `simular()` cuando el motor esté e
   - `renderizarContenido` (desbloquea los textos de Logan) y `mostrarError`. ✅ 2026-11-30 (y `main.js` ya llama a `renderizarContenido` al cargar)
   - Los formateadores (A-14). ✅ 2026-11-30
   - `inicializarUI`, `leerParametros` y `establecerParametros`. ✅ 2026-11-30
-- [ ] **P2** · `main.js`: `iniciar`, `recalcular`, `renderizarFilas` y `alCambiarModoTabla` (cuando `simular()` esté en `dev`).
+- [x] **P2** · `main.js`: `iniciar`, `recalcular`, `renderizarFilas` y `alCambiarModoTabla` (cuando `simular()` esté en `dev`). ✅ 2026-12-01
   - Avance (2026-11-30): `iniciar` (pasos 1, 3 y 4), el paso 1 de `recalcular` (simular y avisar errores) y `alCambiarModoTabla`. Falta el gráfico en `iniciar`, el renderizado en `recalcular` y `renderizarFilas`.
   - Avance (2026-12-01): `recalcular` ya hace el paso 5 (comandos de GeoGebra). Faltan los pasos 2 a 4 (resumen, gráfico y tabla).
-- [ ] **P2** · `chartManager.js`: `crearGrafico` y `actualizarGrafico`, con colores que respondan al tema (A-17).
-- [ ] **P2** · `renderizarTabla` y `renderizarResumen`, con la vista anual por defecto (A-15).
-- [ ] **P2** · Accesibilidad: anuncio con `aria-live` acotado (A-10), `aria-valuetext` en los sliders (A-16), y el `canvas` y la tabla según SonarCloud (A-26).
+  - Hecho (2026-12-01): `recalcular` hace los 5 pasos, `iniciar` crea el gráfico y, si Chart.js no carga, la app sigue sin gráfico con un aviso fijo.
+- [x] **P2** · `chartManager.js`: `crearGrafico` y `actualizarGrafico`, con colores que respondan al tema (A-17). ✅ 2026-12-01
+- [x] **P2** · `renderizarTabla` y `renderizarResumen`, con la vista anual por defecto (A-15). ✅ 2026-12-01
+- [x] **P2** · Accesibilidad: anuncio con `aria-live` acotado (A-10), `aria-valuetext` en los sliders (A-16), y el `canvas` y la tabla según SonarCloud (A-26). ✅ 2026-12-01 (de A-26 solo falta que Logan acepte `S6845` en SonarCloud)
   - Avance (2026-11-30): `aria-valuetext` en los sliders (A-16). Faltan A-10 y A-26.
-- [ ] **P3** · `generarComandosGeoGebra` y verificación de curvas con Maximiliano.
+- [x] **P3** · `generarComandosGeoGebra` y verificación de curvas con Maximiliano. ✅ 2026-12-01 (Maximiliano verificó las curvas con el motor real: 15/15)
   - Avance (2026-12-01): `generarComandosGeoGebra` y `renderizarComandosGeoGebra` implementados, y `main.js` los llama después de cada simulación. Falta la verificación con Maximiliano, que se puede hacer apenas `simular()` esté en `dev`:
     - Abrir la app con el caso D, desplegar «Verificar en GeoGebra» y pegar las 4 líneas en <https://www.geogebra.org/graphing>, una por una.
     - Los puntos de la primera lista deben caer sobre f(x).
@@ -501,3 +516,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-12-01 | Camilo Sepúlveda + Claude (Opus 5.5) | **GeoGebra:** `chartManager.generarComandosGeoGebra` arma las 4 líneas: `f(x)` (sin aportes), `L = IterationList(…)` (con aportes, mes a mes) y una lista de puntos por curva con un punto por año, incluido siempre el último mes. Los números van con punto decimal, sin separador de miles y con los montos de los puntos redondeados a centavos. Las multiplicaciones llevan `*` explícito, a diferencia del ejemplo de `contracts.js`, que no cambia: así GeoGebra no lee `c (…)` como una función. Lanza `RangeError` si `cadaMeses` no es un entero ≥ 1, si la serie está vacía o si hay un valor no finito. `uiController.renderizarComandosGeoGebra` muestra una línea por comando con `textContent`. `main.js` hace el paso 5 de `recalcular`. Comprobado con una serie del caso D calculada aparte (no usa `mathEngine`): 20/20 comprobaciones en Node; en GeoGebra real (calculadora gráfica en Edge), las 4 líneas aceptadas, `Length(L)` = 121, `L(121)` = 9.411.123,47 (D4), `f(120)` = 1.647.009,50 (D1) y diferencia máxima entre los puntos y f o L menor a 0,005 (el redondeo a centavos). En la página, el bloque se ve bien y no desborda. Falta la verificación con Maximiliano cuando `simular()` esté en `dev`. | push a `dev` |
 | 2026-12-01 | Gianni Antonietti + Copilot | **Motor matemático (A-23):** implementadas las 14 funciones de `js/mathEngine.js`, con validación de rangos, capitalización, recurrencia/valor futuro de aportes, casos de tasa 0 %, logaritmos de duplicación, `simular()` y `resumenAnual()`. README §8 registra los resultados y los datos correctos del Caso D para el video. Comprobado con Node.js 26.14.0: `npm test` → 32 OK · 0 FALLA · 0 PENDIENTE · 0 ERROR. | README §8 |
 | 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Verificación de curvas (caso D):** con el motor real de Gianni, la app (Edge) muestra los 4 comandos de GeoGebra sin aviso de error. Un script en Node fuera del repo evaluó `f(x)` y `L = IterationList(…)` tal como los escribe la página, sin usar `mathEngine`: 15/15 comprobaciones OK. Las dos listas traen los meses 0, 12, …, 120; `Length(L)` = 121; cada punto cae sobre su curva (diferencia máxima 0,005 por el redondeo a centavos); `f(120)` = 1.647.009,50 (D1), `L(121)` = 9.411.123,47 (D4), `f(12)` y `f(60)` coinciden con E5 y A1; y `f` y `L` coinciden con `simular()` en los 121 meses (diferencia 9,3e-10). Es una verificación numérica: la prueba pegando los comandos en GeoGebra la hizo Camilo con los mismos valores. `npm test` con el motor real: 32/32 OK. A-01 resuelto (el push de Maximiliano a `dev` funcionó). Casilla «Camilo + Maximiliano» marcada en el README §8; hay que avisarle a Logan. | push a `dev` |
+| 2026-12-01 | Camilo Sepúlveda + Claude (Opus 5.5) | **Interfaz completa con el motor real.** `uiController`: `renderizarResumen` (montos en CLP, años con 1 decimal, tasa anual con 2 y mensual con 3), `renderizarTabla` (`<th scope="row">` «Mes k» / «Año a» y 4 montos por fila) y `establecerModoTabla`. `chartManager`: `crearGrafico`, `actualizarGrafico` y `destruirGrafico`, con un solo eje Y en CLP, eje X en meses con marcas en años enteros, tooltip de los dos saldos con línea guía, leyenda y nombre de cada curva en el margen derecho si el gráfico mide 480 px o más (en el celular basta la leyenda y se oculta el título del eje Y). `main.js` hace los 5 pasos de `recalcular`, y si Chart.js no carga deja un aviso fijo. **Accesibilidad:** A-10 (anuncio acotado en `#anuncio-resultados`), A-15 (vista anual por defecto) y A-17 (colores según el tema) resueltos; A-26 hecho en el código, falta que Logan acepte `S6845` en SonarCloud. Colores oscuros de las series ajustados con el validador de paletas (`#3b82f6`, `#10b981`). Dos comentarios de `index.html` y `uiController.js` que Sonar leía como `TODO` o como código comentado se redactaron de nuevo; el `TODO` de los límites ya estaba cumplido. **Comprobado:** en Edge, 18/18 comprobaciones de interacción (caso D, M = 100.000 → $17.175.237 igual que en Node, anuncio a los 500 ms, 121 y 481 filas en mensual, 41 en anual, r = 0 → «No se duplica», restablecer, M = 0, tooltip del mes 60 igual a la tabla) y 0 mensajes en la consola; claro, oscuro, 390 px sin desborde, y curvas con M = 0 y con 20 % a 40 años sin nombres encimados. En la prueba, `requestAnimationFrame` del iframe se reemplazó por `setTimeout`, porque Edge sin ventana deja de generar cuadros. `npm test` 32/32 OK y GeoGebra 20/20. README §4.5 (selector `#anuncio-resultados`) y §8 actualizados; hay que avisarle a Logan. | push a `dev` |

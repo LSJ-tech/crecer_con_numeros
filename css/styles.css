@@ -117,8 +117,10 @@
     --color-aviso-borde: #f59e0b;
     --color-aviso-texto: #fcd34d;
     --color-pista: #24324d;
-    --color-serie-sin-aportes: #60a5fa;
-    --color-serie-con-aportes: #34d399;
+    /* Series del gráfico en oscuro: tonos validados sobre --color-superficie (banda de luminosidad,
+       separación para daltonismo y contraste ≥ 3:1). Los textos usan los tokens *-texto, más claros. */
+    --color-serie-sin-aportes: #3b82f6;
+    --color-serie-con-aportes: #10b981;
     --color-sin-aportes-texto: #93c5fd;
     --color-con-aportes-texto: #6ee7b7;
     --degradado-portada: linear-gradient(120deg, #0a1a3a 0%, #13306e 50%, #065f46 100%);

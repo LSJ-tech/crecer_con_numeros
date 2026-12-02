@@ -18,7 +18,7 @@
  *  - `submit` en #form-parametros                → preventDefault() (no recargar la página).
  */
 
-import { LIMITES, PARAMETROS_INICIALES, MODOS_TABLA, FORMATO, NoImplementadoError } from './contracts.js';
+import { LIMITES, PARAMETROS_INICIALES, MODOS_TABLA, FORMATO } from './contracts.js';
 
 /** @typedef {import('./contracts.js').Parametros} Parametros */
 /** @typedef {import('./contracts.js').ResumenSimulacion} ResumenSimulacion */
@@ -36,6 +36,8 @@ export const SELECTORES = Object.freeze({
   modoTabla: 'input[name="modo-tabla"]',
   restablecer: '#btn-restablecer',
   salida: (/** @type {string} */ campo) => `[data-output="${campo}"]`,
+  salidas: '[data-output]',
+  anuncio: '#anuncio-resultados',
   cuerpoTabla: '#tabla-saldos tbody',
   contenido: '[data-content]',
   contenidoLista: '[data-content-lista]',
@@ -251,33 +253,143 @@ export function establecerParametros(parametros) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Formato de cada campo de ResumenSimulacion que tiene un [data-output] en las tarjetas.
+ * Montos sin decimales; años con 1 decimal; tasa anual con 2 decimales y mensual con 3
+ * (es chica: 0,579 %).
+ * @type {Readonly<Record<string, (valor: number) => string>>}
+ */
+const FORMATO_RESUMEN = Object.freeze({
+  montoConAportes: (valor) => formatearCLP(valor),
+  montoSinAportes: (valor) => formatearCLP(valor),
+  valorFuturoAportes: (valor) => formatearCLP(valor),
+  totalAportado: (valor) => formatearCLP(valor),
+  interesGenerado: (valor) => formatearCLP(valor),
+  tiempoDuplicacion: (valor) => formatearAnios(valor, 1),
+  regla72: (valor) => formatearAnios(valor, 1),
+  tasaParaDuplicar: (valor) => formatearPorcentaje(valor, 2),
+  tasaMensualParaDuplicar: (valor) => formatearPorcentaje(valor, 3),
+});
+
+/** Espera desde el último cambio antes de anunciar el resultado (A-10): solo se lee cuando el slider se detiene. */
+const ESPERA_ANUNCIO_MS = 500;
+
+/** Temporizador del anuncio pendiente. @type {ReturnType<typeof setTimeout> | undefined} */
+let temporizadorAnuncio;
+
+/** El primer resumen (al cargar la página) no se anuncia: el lector recién empieza a leerla. */
+let primerResumen = true;
+
+/** Función de content.js guardada por renderizarContenido, para armar el anuncio. @type {((ruta: string) => (string | string[] | undefined)) | null} */
+let obtenerTextoUI = null;
+
+/**
+ * Texto de content.js, o el de respaldo si la clave no existe o está vacía.
+ *
+ * @param {string} ruta Ej.: 'resultados.montoFinal.titulo'.
+ * @param {string} respaldo
+ * @returns {string}
+ */
+function texto(ruta, respaldo) {
+  const valor = obtenerTextoUI?.(ruta);
+  return typeof valor === 'string' ? valor : respaldo;
+}
+
+/**
+ * Agenda el anuncio breve del resultado en #anuncio-resultados (aria-live="polite").
+ * Reemplaza al aria-live que estaba en toda la sección (A-10): así el lector de pantalla
+ * lee una sola frase cuando el usuario deja de mover el control, y no las 4 tarjetas
+ * con cada paso del slider.
+ *
+ * @param {ResumenSimulacion} resumen
+ * @returns {void}
+ */
+function anunciarResumen(resumen) {
+  if (primerResumen) {
+    primerResumen = false;
+    return;
+  }
+  clearTimeout(temporizadorAnuncio);
+  temporizadorAnuncio = setTimeout(() => {
+    const anuncio = document.querySelector(SELECTORES.anuncio);
+    if (!anuncio) return;
+    anuncio.textContent =
+      `${texto('resultados.montoFinal.titulo', 'Monto final')}: ${formatearCLP(resumen.montoConAportes)}. ` +
+      `${texto('resultados.desglose.interesGenerado', 'Interés generado')}: ${formatearCLP(resumen.interesGenerado)}.`;
+  }, ESPERA_ANUNCIO_MS);
+}
+
+/**
  * Actualiza las cuatro tarjetas. Cada elemento [data-output="campo"] recibe el valor
- * formateado del campo homónimo de ResumenSimulacion:
+ * formateado del campo homónimo de ResumenSimulacion (formatos en FORMATO_RESUMEN):
  *  - Monto final:      montoConAportes, montoSinAportes, valorFuturoAportes
  *  - Duplicación:      tiempoDuplicacion vs. regla72
  *  - Tasa requerida:   tasaParaDuplicar, tasaMensualParaDuplicar
  *  - Desglose:         totalAportado vs. interesGenerado
+ * Después agenda el anuncio para lectores de pantalla (A-10).
  *
  * @param {ResumenSimulacion} resumen
  * @returns {void}
  */
 export function renderizarResumen(resumen) {
-  // TODO: [Camilo Sepúlveda] Usar formatearCLP / formatearPorcentaje / formatearAnios según el campo.
-  throw new NoImplementadoError('uiController.renderizarResumen');
+  for (const salida of document.querySelectorAll(SELECTORES.salidas)) {
+    const campo = /** @type {HTMLElement} */ (salida).dataset.output ?? '';
+    if (Object.hasOwn(FORMATO_RESUMEN, campo) && campo in resumen) {
+      salida.textContent = FORMATO_RESUMEN[campo](resumen[/** @type {keyof ResumenSimulacion} */ (campo)]);
+    }
+  }
+  anunciarResumen(resumen);
 }
+
+/** Etiqueta de la columna «Periodo» según la vista. */
+const ETIQUETA_PERIODO = Object.freeze({ [MODOS_TABLA.MENSUAL]: 'Mes', [MODOS_TABLA.ANUAL]: 'Año' });
 
 /**
  * Reconstruye el <tbody> de #tabla-saldos.
  * Columnas: periodo | sin aportes | con aportes | total aportado | interés generado.
- * Usar DocumentFragment: en modo mensual puede haber hasta 481 filas.
+ * El periodo va en <th scope="row"> («Mes 12» o «Año 1») y los montos en CLP sin decimales.
+ * Usa un DocumentFragment: en modo mensual puede haber hasta 481 filas.
  *
  * @param {FilaMensual[] | FilaAnual[]} filas Serie mensual o anual (main.js decide cuál).
  * @param {ModoTabla} modo Determina la etiqueta de la columna "Periodo" (Mes k / Año a).
  * @returns {void}
  */
 export function renderizarTabla(filas, modo) {
-  // TODO: [Camilo Sepúlveda] Crear <tr> con <th scope="row"> para el periodo y <td> numéricos alineados a la derecha.
-  throw new NoImplementadoError('uiController.renderizarTabla');
+  const cuerpo = document.querySelector(SELECTORES.cuerpoTabla);
+  if (!cuerpo) return;
+  const anual = modo === MODOS_TABLA.ANUAL;
+
+  const fragmento = document.createDocumentFragment();
+  for (const fila of filas) {
+    const tr = document.createElement('tr');
+    const periodo = document.createElement('th');
+    periodo.scope = 'row';
+    const anio = 'anio' in fila ? fila.anio : fila.k / 12;
+    periodo.textContent = `${ETIQUETA_PERIODO[modo]} ${anual ? anio : fila.k}`;
+    tr.append(periodo);
+
+    for (const monto of [fila.saldoSinAportes, fila.saldoConAportes, fila.totalAportado, fila.interesGenerado]) {
+      const celda = document.createElement('td');
+      celda.textContent = formatearCLP(monto);
+      tr.append(celda);
+    }
+    fragmento.append(tr);
+  }
+  cuerpo.replaceChildren(fragmento);
+}
+
+/**
+ * Marca el radio de la vista de la tabla que corresponde a `modo`.
+ * main.js lo llama al iniciar para que el radio coincida con su estado, aunque el
+ * navegador haya recordado otra opción al recargar la página.
+ *
+ * @param {ModoTabla} modo
+ * @returns {void}
+ */
+export function establecerModoTabla(modo) {
+  for (const opcion of document.querySelectorAll(SELECTORES.modoTabla)) {
+    const input = /** @type {HTMLInputElement} */ (opcion);
+    input.checked = input.value === modo;
+  }
 }
 
 /**
@@ -287,13 +399,14 @@ export function renderizarTabla(filas, modo) {
  * Si obtenerTexto devuelve undefined (clave inexistente o vacía), el elemento conserva su
  * texto de respaldo del HTML. Los items de lista que no son string se omiten.
  *
- * Ojo: textContent reemplaza TODO el contenido del elemento, así que un [data-content]
+ * Ojo: textContent reemplaza todo el contenido del elemento, así que un [data-content]
  * debe contener solo texto (para mezclar texto y controles, envolver el texto en un <span>).
  *
  * @param {(ruta: string) => (string | string[] | undefined)} obtenerTexto Función de content.js.
  * @returns {void}
  */
 export function renderizarContenido(obtenerTexto) {
+  obtenerTextoUI = obtenerTexto; // también arma el anuncio de resultados (anunciarResumen)
   for (const elemento of document.querySelectorAll(SELECTORES.contenido)) {
     const texto = obtenerTexto(elemento.dataset.content);
     if (typeof texto === 'string') elemento.textContent = texto;
