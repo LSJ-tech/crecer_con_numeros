@@ -5,15 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Calculadora web gratuita de crecimiento de capitales: interés compuesto mensual, aportes, tiempo de duplicación y Regla del 72.">
   <title>Crecer con números · Calculadora de crecimiento de capitales</title>
-  <!-- Responsable: Camilo Sepúlveda — rama feat/ui-charts -->
+  <!-- Responsable: Camilo Sepúlveda — ámbitos ui y chart (push directo a dev) -->
   <!-- Contrato DOM: data-param, data-output, data-content y data-content-lista (README §4.5).
-       Los textos visibles aquí son RESPALDO: content.js los reemplaza al cargar. -->
+       Los textos visibles aquí son RESPALDO: content.js los reemplaza al cargar.
+       Ojo: un elemento con data-content pierde sus hijos (textContent); los íconos van FUERA de él. -->
 
+  <!-- Fuente Inter incluida en el repo (css/fonts, licencia OFL): sin servidores externos ni SRI pendiente. -->
+  <link rel="preload" href="css/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- Chart.js (script clásico, expone window.Chart). `defer` garantiza que cargue antes que main.js. -->
-  <!-- TODO: [Camilo Sepúlveda] Agregar atributo integrity (SRI) con el hash publicado por jsDelivr. -->
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" crossorigin="anonymous"></script>
+  <!-- integrity (SRI): SHA-384 de chart.umd.js 4.4.1 (AUDITORIA · A-11). Si cambia la versión, recalcular el hash. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -29,11 +32,13 @@
       <p class="aviso">Esta calculadora necesita JavaScript activado para funcionar.</p>
     </noscript>
 
-    <!-- 1. Contexto -->
-    <section id="contexto" class="seccion" aria-labelledby="contexto-titulo">
-      <h2 id="contexto-titulo" data-content="contexto.titulo">¿Por qué esta calculadora?</h2>
-      <p data-content="contexto.descripcion"><!-- TODO: [Logan Silva] texto en content.js --></p>
-      <ul data-content-lista="contexto.datos"></ul>
+    <!-- 1. Contexto (plegable: el problema se explica sin quitarle espacio a la calculadora) -->
+    <section id="contexto" class="seccion seccion--plegable" aria-labelledby="contexto-titulo">
+      <details class="plegable">
+        <summary><h2 id="contexto-titulo" data-content="contexto.titulo">¿Por qué esta calculadora?</h2></summary>
+        <p data-content="contexto.descripcion"></p>
+        <ul data-content-lista="contexto.datos"></ul>
+      </details>
     </section>
 
     <!-- 2. Simulador: parámetros -->
@@ -41,7 +46,7 @@
       <h2 id="simulador-titulo" data-content="parametros.titulo">Parámetros</h2>
 
       <form id="form-parametros" class="parametros" novalidate>
-        <!-- TODO: [Camilo Sepúlveda] min/max/step se sobrescriben desde contracts.js (LIMITES) en uiController. -->
+        <!-- min/max/step de los controles: uiController los copia de LIMITES (contracts.js) al iniciar. -->
 
         <div class="control" data-control="P">
           <label for="p-numero" data-content="parametros.P.etiqueta">Capital inicial (P)</label>
@@ -90,12 +95,24 @@
     </section>
 
     <!-- 3. Resultados: tarjetas de resumen -->
-    <section id="resultados" class="seccion" aria-labelledby="resultados-titulo" aria-live="polite">
+    <section id="resultados" class="seccion" aria-labelledby="resultados-titulo">
       <h2 id="resultados-titulo" data-content="resultados.titulo">Resultados</h2>
 
+      <!-- A-10: anuncio breve para lectores de pantalla («Monto final: $…. Interés generado: $….»),
+           medio segundo después del último cambio. Las tarjetas no llevan aria-live. -->
+      <p id="anuncio-resultados" class="visualmente-oculto" aria-live="polite"></p>
+
+      <!-- Cada tarjeta lleva la etiqueta de su escenario (A-09): azul = sin aportes, verde = con aportes.
+           Las notas largas quedan plegadas en «¿Qué significa?». -->
       <div class="tarjetas">
-        <article class="tarjeta" id="tarjeta-monto-final">
-          <h3 data-content="resultados.montoFinal.titulo">Monto final</h3>
+        <article class="tarjeta tarjeta--destacada tarjeta--con-aportes" id="tarjeta-monto-final">
+          <div class="tarjeta__cabecera">
+            <span class="tarjeta__icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
+            </span>
+            <h3 data-content="resultados.montoFinal.titulo">Monto final</h3>
+            <span class="etiqueta etiqueta--con-aportes" data-content="grafico.serieConAportes">Con aportes</span>
+          </div>
           <p class="tarjeta__valor" data-output="montoConAportes">—</p>
           <dl class="tarjeta__detalle">
             <dt>Sin aportes, A(t)</dt>
@@ -103,32 +120,59 @@
             <dt>Aportes con interés, S</dt>
             <dd data-output="valorFuturoAportes">—</dd>
           </dl>
-          <p class="tarjeta__nota" data-content="resultados.montoFinal.nota"></p>
+          <details class="tarjeta__info">
+            <summary>¿Qué significa?</summary>
+            <p class="tarjeta__nota" data-content="resultados.montoFinal.nota"></p>
+          </details>
         </article>
 
-        <article class="tarjeta" id="tarjeta-duplicacion">
-          <h3 data-content="resultados.duplicacion.titulo">Tiempo de duplicación</h3>
+        <article class="tarjeta tarjeta--sin-aportes" id="tarjeta-duplicacion">
+          <div class="tarjeta__cabecera">
+            <span class="tarjeta__icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            </span>
+            <h3 data-content="resultados.duplicacion.titulo">Tiempo de duplicación</h3>
+            <span class="etiqueta etiqueta--sin-aportes" data-content="grafico.serieSinAportes">Sin aportes</span>
+          </div>
           <dl class="tarjeta__comparacion">
             <dt data-content="resultados.duplicacion.exacto">Exacto (logaritmos)</dt>
             <dd data-output="tiempoDuplicacion">—</dd>
             <dt data-content="resultados.duplicacion.regla72">Regla del 72</dt>
             <dd data-output="regla72">—</dd>
           </dl>
-          <p class="tarjeta__nota" data-content="resultados.duplicacion.nota"></p>
+          <details class="tarjeta__info">
+            <summary>¿Qué significa?</summary>
+            <p class="tarjeta__nota" data-content="resultados.duplicacion.nota"></p>
+          </details>
         </article>
 
-        <article class="tarjeta" id="tarjeta-tasa-requerida">
-          <h3 data-content="resultados.tasaRequerida.titulo">Tasa para duplicar en el plazo</h3>
+        <article class="tarjeta tarjeta--sin-aportes" id="tarjeta-tasa-requerida">
+          <div class="tarjeta__cabecera">
+            <span class="tarjeta__icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+            </span>
+            <h3 data-content="resultados.tasaRequerida.titulo">Tasa para duplicar en el plazo</h3>
+            <span class="etiqueta etiqueta--sin-aportes" data-content="grafico.serieSinAportes">Sin aportes</span>
+          </div>
           <p class="tarjeta__valor" data-output="tasaParaDuplicar">—</p>
           <dl class="tarjeta__detalle">
             <dt>Equivalente mensual</dt>
             <dd data-output="tasaMensualParaDuplicar">—</dd>
           </dl>
-          <p class="tarjeta__nota" data-content="resultados.tasaRequerida.nota"></p>
+          <details class="tarjeta__info">
+            <summary>¿Qué significa?</summary>
+            <p class="tarjeta__nota" data-content="resultados.tasaRequerida.nota"></p>
+          </details>
         </article>
 
-        <article class="tarjeta" id="tarjeta-desglose">
-          <h3 data-content="resultados.desglose.titulo">Aportado vs. interés</h3>
+        <article class="tarjeta tarjeta--ancha tarjeta--con-aportes" id="tarjeta-desglose">
+          <div class="tarjeta__cabecera">
+            <span class="tarjeta__icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5v6.5h6.5a6.5 6.5 0 0 0-6.5-6.5z"/></svg>
+            </span>
+            <h3 data-content="resultados.desglose.titulo">Aportado vs. interés</h3>
+            <span class="etiqueta etiqueta--con-aportes" data-content="grafico.serieConAportes">Con aportes</span>
+          </div>
           <dl class="tarjeta__comparacion">
             <dt data-content="resultados.desglose.totalAportado">Total aportado</dt>
             <dd data-output="totalAportado">—</dd>
@@ -143,23 +187,33 @@
     <section id="modelos" class="seccion" aria-labelledby="modelos-titulo">
       <h2 id="modelos-titulo" data-content="modelos.titulo">Dos modelos, dos fórmulas</h2>
 
+      <!-- Las fórmulas quedan a la vista; la explicación larga, plegada. -->
       <div class="modelos">
         <article class="modelo modelo--sin-aportes">
           <h3 data-content="modelos.sinAportes.titulo">Sin aportes: sucesión geométrica</h3>
           <ul class="modelo__formulas" data-content-lista="modelos.sinAportes.formulas"></ul>
-          <p data-content="modelos.sinAportes.descripcion"></p>
+          <details class="modelo__explicacion">
+            <summary>Ver explicación</summary>
+            <p data-content="modelos.sinAportes.descripcion"></p>
+          </details>
         </article>
 
         <article class="modelo modelo--con-aportes">
           <h3 data-content="modelos.conAportes.titulo">Con aportes mensuales: relación de recurrencia</h3>
           <ul class="modelo__formulas" data-content-lista="modelos.conAportes.formulas"></ul>
-          <p data-content="modelos.conAportes.descripcion"></p>
+          <details class="modelo__explicacion">
+            <summary>Ver explicación</summary>
+            <p data-content="modelos.conAportes.descripcion"></p>
+          </details>
         </article>
 
         <article class="modelo modelo--duplicacion">
           <h3 data-content="modelos.duplicacion.titulo">Duplicar el capital: logaritmos y Regla del 72</h3>
           <ul class="modelo__formulas" data-content-lista="modelos.duplicacion.formulas"></ul>
-          <p data-content="modelos.duplicacion.descripcion"></p>
+          <details class="modelo__explicacion">
+            <summary>Ver explicación</summary>
+            <p data-content="modelos.duplicacion.descripcion"></p>
+          </details>
         </article>
       </div>
     </section>
@@ -169,7 +223,10 @@
       <h2 id="grafico-titulo" data-content="grafico.titulo">Saldo mes a mes</h2>
       <figure class="grafico">
         <div class="grafico__lienzo">
-          <canvas id="grafico-saldos" role="img" aria-label="Gráfico de líneas del saldo mes a mes: curva sin aportes y curva con aportes"></canvas>
+          <!-- A-26: texto alternativo dentro del canvas (forma que documenta Chart.js), sin role ni aria-label. -->
+          <canvas id="grafico-saldos">
+            <p>Gráfico de líneas del saldo mes a mes, sin aportes y con aportes. Los mismos valores están en la tabla de valores.</p>
+          </canvas>
         </div>
         <figcaption data-content="grafico.descripcion">Comparación del saldo sin aportes y con aportes mensuales.</figcaption>
       </figure>
@@ -187,11 +244,14 @@
 
       <fieldset class="tabla__modo">
         <legend data-content="tabla.vista">Vista</legend>
-        <label><input type="radio" name="modo-tabla" value="mensual" checked> <span data-content="tabla.modoMensual">Mensual</span></label>
-        <label><input type="radio" name="modo-tabla" value="anual"> <span data-content="tabla.modoAnual">Resumen anual</span></label>
+        <!-- A-15: la vista anual es la predeterminada (main.js la vuelve a marcar al iniciar). -->
+        <label><input type="radio" name="modo-tabla" value="mensual"> <span data-content="tabla.modoMensual">Mensual</span></label>
+        <label><input type="radio" name="modo-tabla" value="anual" checked> <span data-content="tabla.modoAnual">Resumen anual</span></label>
       </fieldset>
 
-      <div class="tabla__scroll" role="region" aria-labelledby="tabla-titulo" tabindex="0">
+      <!-- A-26: section en vez de un div con rol de región. El tabindex se mantiene porque el
+           contenedor tiene scroll y debe poder desplazarse con el teclado (WCAG 2.1.1). -->
+      <section class="tabla__scroll" aria-labelledby="tabla-titulo" tabindex="0">
         <table id="tabla-saldos">
           <caption data-content="tabla.caption">Saldo sin aportes y con aportes por periodo</caption>
           <thead>
@@ -207,12 +267,17 @@
             <!-- uiController.renderizarTabla() -->
           </tbody>
         </table>
-      </div>
+      </section>
     </section>
 
     <!-- 7. Supuestos y limitaciones (obligatorio y siempre visible) -->
     <aside id="supuestos" class="seccion supuestos" aria-labelledby="supuestos-titulo">
-      <h2 id="supuestos-titulo" data-content="supuestos.titulo">Supuestos y limitaciones</h2>
+      <div class="supuestos__cabecera">
+        <span class="supuestos__icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><line x1="12" y1="7.5" x2="12" y2="7.51"/></svg>
+        </span>
+        <h2 id="supuestos-titulo" data-content="supuestos.titulo">Supuestos y limitaciones</h2>
+      </div>
       <ul data-content-lista="supuestos.lista">
         <li>Tasa constante, capitalización mensual y aportes al final de cada mes.</li>
         <li>Sin comisiones, impuestos ni inflación. Es una simulación educativa.</li>
@@ -220,9 +285,11 @@
     </aside>
 
     <!-- 8. Referencias -->
-    <section id="referencias" class="seccion" aria-labelledby="referencias-titulo">
-      <h2 id="referencias-titulo" data-content="referencias.titulo">Referencias</h2>
-      <ol class="referencias" data-content-lista="referencias.lista"></ol>
+    <section id="referencias" class="seccion seccion--plegable" aria-labelledby="referencias-titulo">
+      <details class="plegable">
+        <summary><h2 id="referencias-titulo" data-content="referencias.titulo">Referencias</h2></summary>
+        <ol class="referencias" data-content-lista="referencias.lista"></ol>
+      </details>
     </section>
   </main>
 

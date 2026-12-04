@@ -1,10 +1,21 @@
+<!--
+  NOTA PARA ASISTENTES DE IA (Claude, Copilot, ChatGPT, Gemini, Cursor, Codex u otro):
+  Antes de trabajar en este repositorio, lee AGENTS.md y AUDITORIA.md.
+  En cada commit debes mantener al día AUDITORIA.md (hallazgos, tareas marcadas con [x] y Registro) y este README
+  (si cambia un comportamiento, un contrato, un comando, la estructura o la Hoja de ruta §8).
+-->
+
 # Crecer con números
 
 **Calculadora web de crecimiento de capitales.** Un simulador interactivo, gratuito y sin instalación que convierte sucesiones, funciones exponenciales y logaritmos en decisiones de ahorro concretas.
 
-> **Estado:** 🚧 andamiaje inicial (`v0.1.0`). Los módulos contienen contratos, JSDoc y `TODO` por responsable; la lógica todavía no está implementada.
+> **Estado:** 🚧 desarrollo en `dev`. El motor matemático ya está implementado y pasa los 32 casos de validación; la integración final de la interfaz y la verificación cruzada del equipo siguen en curso.
+>
+> **Auditoría y tareas:** el estado del proyecto, los hallazgos abiertos y las tareas de cada integrante por prioridad están en **[AUDITORIA.md](AUDITORIA.md)**.
+>
+> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas; mientras tanto se ve el andamiaje, sin cálculos (ver §6).
 
-<!-- TODO: [Logan Silva] Agregar curso, institución, docente y enlace a GitHub Pages cuando exista. -->
+Proyecto de la asignatura **MVFM01** de Ingeniería en Informática en **INACAP**, con la docente **Giselle Mora Ocares**.
 
 ## Tabla de contenidos
 
@@ -16,6 +27,7 @@
 6. [Guía rápida](#6-guía-rápida)
 7. [Flujo de trabajo Git](#7-flujo-de-trabajo-git)
 8. [Hoja de ruta](#8-hoja-de-ruta)
+   - [Aporte de Gianni: motor matemático](#aporte-de-gianni-motor-matemático-2026-12-01)
 9. [Referencias](#9-referencias)
 10. [Licencia y uso](#10-licencia-y-uso)
 
@@ -73,13 +85,13 @@ Esta brecha entre percepción y dominio de los cálculos puede llevar a decision
 
 ### 3.1 Modelo sin aportes: sucesión geométrica
 
-Cada mes el saldo se multiplica por el mismo factor $(1 + i)$, por lo que forma una sucesión geométrica de razón $(1+i)$:
+Cada mes el saldo se multiplica por el mismo factor $(1 + i)$, por lo que forma una sucesión geométrica de razón $(1+i)$ (Levin, 2022):
 
 ```math
 C(k) = P\,(1+i)^{k}, \qquad i = \frac{r}{12}
 ```
 
-Evaluada en $k = 12t$ se obtiene la función exponencial del monto a $t$ años:
+Evaluada en $k = 12t$ se obtiene la función exponencial del monto a $t$ años (Lippman, 2022a):
 
 ```math
 A(t) = P\left(1 + \frac{r}{12}\right)^{12t}
@@ -93,7 +105,7 @@ Con un aporte $M$ al final de cada mes la sucesión deja de ser geométrica pura
 C(0) = P, \qquad C(k+1) = C(k)\,(1+i) + M
 ```
 
-Al iterar la recurrencia $n = 12t$ veces se obtiene la forma cerrada, suma del capital inicial capitalizado y del valor futuro de la serie de aportes (serie geométrica):
+Al iterar la recurrencia $n = 12t$ veces se obtiene la forma cerrada, suma del capital inicial capitalizado y del valor futuro de la serie de aportes, que es una serie geométrica (Olivier, 2022b):
 
 ```math
 C(n) = \underbrace{P\,(1+i)^{n}}_{A(t)} \;+\; \underbrace{M\,\frac{(1+i)^{n}-1}{i}}_{S}
@@ -159,7 +171,7 @@ Estos valores, obtenidos en la Etapa 2, están codificados en [`tests/validation
 
 ## 4. Arquitectura
 
-HTML5 + CSS3 + JavaScript puro con **ES Modules** (`<script type="module">`), sin bundlers ni dependencias de instalación. La única librería externa es [Chart.js 4.4.1](https://www.chartjs.org/) cargada por CDN.
+HTML5 + CSS3 + JavaScript puro con **ES Modules** (`<script type="module">`), sin bundlers ni dependencias de instalación. La única librería externa es [Chart.js 4.4.1](https://www.chartjs.org/) cargada por CDN. La fuente [Inter](https://rsms.me/inter/) va incluida en el repositorio (`css/fonts/`, licencia SIL OFL 1.1), así que no depende de servidores externos.
 
 ### 4.1 Estructura del repositorio
 
@@ -167,7 +179,8 @@ HTML5 + CSS3 + JavaScript puro con **ES Modules** (`<script type="module">`), si
 crecer_con_numeros/
 ├── index.html                  # Estructura semántica y contrato DOM          · Camilo
 ├── css/
-│   └── styles.css              # Tokens (variables) y estilos                 · Camilo
+│   ├── styles.css              # Tokens (variables) y estilos                 · Camilo
+│   └── fonts/                  # Fuente Inter (woff2) y su licencia OFL       · Camilo
 ├── js/
 │   ├── contracts.js            # Tipos JSDoc y constantes compartidas         · CONGELADO (los 4)
 │   ├── mathEngine.js           # Funciones puras de cálculo                   · Gianni
@@ -180,13 +193,17 @@ crecer_con_numeros/
 │   ├── validationCases.js      # Casos A–E (Etapa 2) + casos borde            · Maximiliano
 │   ├── test.html               # Ejecutor en el navegador                     · Maximiliano
 │   └── run.js                  # Ejecutor en Node (npm test)                  · Maximiliano
-├── docs/                       # Documentos de las Etapas 1 y 2               · Logan
+├── docs/                       # Tablas (E1, E2) y presentación (E3)           · Logan
 ├── .github/
-│   ├── CODEOWNERS              # Revisor automático por archivo
+│   ├── workflows/pruebas.yml   # CI: npm test en cada PR y push a dev/main     · Los 4
+│   ├── copilot-instructions.md # Instrucciones para GitHub Copilot           · Los 4
 │   └── pull_request_template.md
 ├── .vscode/extensions.json     # Extensiones recomendadas (Live Server)
 ├── .editorconfig  .gitattributes  .gitignore
 ├── package.json                # Solo "type": "module" y el script de pruebas
+├── AUDITORIA.md                # Auditoría viva: hallazgos y tareas por prioridad · Los 4
+├── AGENTS.md                   # Reglas para asistentes de IA                 · Los 4
+├── CLAUDE.md  GEMINI.md        # Importan AGENTS.md (Claude Code / Gemini)     · Los 4
 ├── CONTRIBUTING.md             # Flujo Git detallado                          · Logan
 └── README.md                   #                                              · Logan
 ```
@@ -247,7 +264,7 @@ Definidos con JSDoc en [`js/contracts.js`](js/contracts.js) (VS Code los usa par
 | `ResumenSimulacion` | `i, n, montoSinAportes, valorFuturoAportes, montoConAportes, totalAportado, interesGenerado, tiempoDuplicacion, regla72, tasaParaDuplicar, tasaMensualParaDuplicar`. |
 | `ResultadoSimulacion` | `{ parametros, resumen, serieMensual }`, la salida de `mathEngine.simular()`. |
 
-Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reproducen el Caso D), `MODOS_TABLA`, `FORMATO` y `NoImplementadoError`, que lanzan los stubs y que el validador reporta como **PENDIENTE**.
+Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reproducen el Caso D), `MODOS_TABLA`, `FORMATO` y `NoImplementadoError`, que el validador reporta como **PENDIENTE** cuando una operación todavía no está implementada.
 
 ### 4.5 Contrato DOM
 
@@ -258,6 +275,7 @@ Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reprodu
 | `input[type="number"][data-param="P\|r\|M\|t"]` | Campos numéricos sincronizados | uiController |
 | `#btn-restablecer` | Vuelve a `PARAMETROS_INICIALES` | uiController |
 | `[data-output="<campo de ResumenSimulacion>"]` | Valores de las tarjetas | uiController |
+| `#anuncio-resultados` | Anuncio breve para lectores de pantalla (`aria-live="polite"`, A-10) | uiController |
 | `#grafico-saldos` | `<canvas>` del gráfico | chartManager |
 | `#geogebra-comandos` | `<pre>` con comandos de verificación | uiController |
 | `input[name="modo-tabla"]` | Radios mensual / anual | uiController |
@@ -268,13 +286,20 @@ Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reprodu
 
 ## 5. Equipo y responsabilidades
 
-| Integrante | Rol | Rama | Archivos (dueño exclusivo) |
+| Integrante | Rol | Ámbito de commit | Archivos (dueño exclusivo) |
 |---|---|---|---|
-| **Gianni Antonietti** | Motor matemático | `feat/math-engine` | `js/mathEngine.js` |
-| **Camilo Sepúlveda** | Interfaz, gráfico e integración | `feat/ui-charts` | `index.html`, `css/styles.css`, `js/uiController.js`, `js/chartManager.js`, `js/main.js` |
-| **Maximiliano Montoya** | Validación y QA | `feat/validation-qa` | `js/validator.js`, `tests/*`, `package.json` |
-| **Logan Silva** | Documentación y contenidos | `feat/docs-content` | `README.md`, `CONTRIBUTING.md`, `js/content.js`, `docs/` |
-| **Los 4** | Contratos compartidos | `chore/*` | `js/contracts.js`, `.github/*`, archivos de configuración |
+| **Gianni Antonietti** | Motor matemático | `math` | `js/mathEngine.js` |
+| **Camilo Sepúlveda** | Interfaz, gráfico e integración | `ui`, `chart` | `index.html`, `css/` (estilos y fuente), `js/uiController.js`, `js/chartManager.js`, `js/main.js` |
+| **Maximiliano Montoya** | Validación y QA | `qa` | `js/validator.js`, `tests/*`, `package.json` |
+| **Logan Silva** | Documentación y contenidos | `docs`, `content` | `README.md`, `CONTRIBUTING.md`, `js/content.js`, `docs/` |
+| **Los 4** | Contratos compartidos | `contracts`, `repo` | `js/contracts.js`, `.github/*`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, archivos de configuración |
+| **Los 4** | Documentación viva | (en el commit de cada uno) | `AUDITORIA.md` y las casillas de la [Hoja de ruta](#8-hoja-de-ruta) |
+
+Todos trabajan en la rama **`dev`** con push directo (ver [§7](#7-flujo-de-trabajo-git)).
+
+**Prioridades y avance:** cada integrante tiene su lista de tareas ordenada por prioridad (P1 → P3) en [AUDITORIA.md §5](AUDITORIA.md#5-tareas-por-integrante-en-orden-de-prioridad). Al terminar una tarea, la marca con `[x]` y la fecha en el mismo commit en que la entrega.
+
+**Asistentes de IA:** si usas Claude, Copilot, ChatGPT, Gemini, Cursor u otro, pídele que lea [AGENTS.md](AGENTS.md) antes de trabajar. Ahí están las reglas de dueños, ramas y documentación.
 
 Cada función pendiente tiene un comentario `// TODO: [Nombre del responsable]`. Para ver lo tuyo:
 
@@ -315,44 +340,75 @@ cd crecer_con_numeros
 
 Cada caso termina en **OK**, **FALLA**, **PENDIENTE** (función aún sin implementar) o **ERROR**.
 
+- **Integración continua:** GitHub Actions ([`.github/workflows/pruebas.yml`](.github/workflows/pruebas.yml)) corre `npm test` en cada push a `dev` y `main`, y marca ✔ o ✘ junto al commit. No bloquea el push: si ves ✘ en tu commit, arréglalo de inmediato.
+- **Calidad del código:** [SonarCloud](https://sonarcloud.io/project/overview?id=LSJ-tech_crecer_con_numeros) analiza automáticamente cada push a `dev`. El *Quality Gate* tiene que seguir en verde. Si tu cambio agrega un hallazgo, se arregla en el código: no se marca como aceptado sin avisar al grupo (AUDITORIA · A-26).
+
 ### Publicar (GitHub Pages)
 
-*Settings → Pages → Deploy from a branch → `main` / `(root)`*. La calculadora queda disponible en `https://lsj-tech.github.io/crecer_con_numeros/` sin ningún paso de compilación.
+Activado el 2026-11-20 desde *Settings → Pages → Deploy from a branch → `main` / `(root)`*. La calculadora está en **<https://lsj-tech.github.io/crecer_con_numeros/>** y no necesita ningún paso de compilación.
+
+- **Qué se publica:** solo `main`. Cada vez que se pasa `dev` a `main` (CONTRIBUTING §6), GitHub vuelve a publicar solo, en 1 o 2 minutos. Los push a `dev` **no** cambian el sitio.
+- **Para ver tu avance antes de la entrega:** ábrelo en tu equipo con cualquiera de las opciones de la tabla de arriba (Live Server, Python o Node).
 
 ## 7. Flujo de trabajo Git
 
 ```text
-main  ← versiones estables (entregas). Protegida.
- └── dev  ← integración. Protegida. Destino de todos los PR.
-      ├── feat/math-engine     (Gianni)
-      ├── feat/ui-charts       (Camilo)
-      ├── feat/validation-qa   (Maximiliano)
-      └── feat/docs-content    (Logan)
+main  ← versiones estables (entregas). Solo se actualiza al cerrar una entrega.
+ └── dev  ← rama de trabajo diaria y rama por defecto. Los 4 hacen push directo aquí.
 ```
 
 Ciclo diario resumido:
 
 ```bash
-git switch feat/<tu-rama>
-git fetch origin
-git merge origin/dev                 # traer lo último integrado
-# … trabajar SOLO en tus archivos …
-git add <tus-archivos>
+git switch dev
+git pull --rebase origin dev         # traer lo último que subieron los demás
+# … trabajar SOLO en tus archivos y actualizar AUDITORIA.md …
+npm test
+git add <tus-archivos> AUDITORIA.md
 git commit -m "feat(math): implementar tiempoDuplicacion con logaritmos"
-git push
-# PR en GitHub: base = dev  ←  compare = feat/<tu-rama>
+git pull --rebase origin dev         # justo antes de subir
+git push origin dev
 ```
+
+Por decisión del equipo, `main` y `dev` **no tienen protección**: cualquiera puede hacer push directo ([AUDITORIA.md · A-24](AUDITORIA.md)). Por eso son obligatorias las reglas de CONTRIBUTING:
+- Solo tus archivos.
+- `git pull --rebase` antes de cada push.
+- **Nunca** `--force`.
+
+Nadie aprueba los cambios de otro: cada uno responde por lo que sube. El CI marca ✔ o ✘ en cada commit.
 
 Comandos completos, convención de commits, orden de integración y resolución de conflictos en **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## 8. Hoja de ruta
 
-- [ ] **Gianni:** funciones de `mathEngine.js` → casos A–E en **OK**.
-- [ ] **Maximiliano:** `validator.js` + casos borde (grupo X) → `npm test` y `tests/test.html` operativos.
-- [ ] **Logan:** textos de `content.js` (contexto, fórmulas, supuestos, referencias APA).
-- [ ] **Camilo:** controles sincronizados, tarjetas, tabla mensual/anual y gráfico de dos curvas.
-- [ ] **Camilo + Maximiliano:** verificar ambas curvas contra GeoGebra (Caso D).
-- [ ] **Los 4:** revisión cruzada, PR `dev → main`, etiqueta `v1.0.0` y publicación en GitHub Pages.
+Resumen por entregable. El detalle por persona y prioridad está en [AUDITORIA.md §5](AUDITORIA.md#5-tareas-por-integrante-en-orden-de-prioridad).
+
+- [x] **Repositorio:** rama `dev` como rama de trabajo, CI y auditoría inicial (PR #2).
+- [ ] **Los 4:** cerrar el hallazgo 🔴 pendiente de [AUDITORIA.md](AUDITORIA.md) (A-01; A-04 y A-05 ya están resueltos).
+- [x] **Gianni:** funciones de `mathEngine.js` → casos A–E y X en **OK**. ✅ 2026-12-01
+- [x] **Maximiliano:** `validator.js` + casos borde (grupo X) → `npm test` y `tests/test.html` operativos.
+- [x] **Logan:** textos de `content.js` (contexto, fórmulas, supuestos, referencias APA) y `obtenerTexto()`.
+- [x] **Logan:** presentación de la Etapa 3 en `docs/` (11 diapositivas y notas del orador).
+- [ ] **Los 4:** Etapa 3 ([A-27](AUDITORIA.md)): confirmar la Gantt, el mapa TFL y el reparto, y grabar el video (8–15 min). La captura de la app ya está en la diapositiva 7 (2026-12-04).
+- [x] **Camilo:** controles sincronizados, tarjetas, tabla mensual/anual y gráfico de dos curvas. ✅ 2026-12-01
+- [x] **Camilo + Maximiliano:** verificar ambas curvas contra GeoGebra (Caso D).
+- [ ] **Los 4:** prueba cruzada (cada uno ejecuta y explica el producto completo), pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages.
+
+### Aporte de Gianni: motor matemático (2026-12-01)
+
+Se implementaron en `js/mathEngine.js` las 14 funciones del contrato:
+
+- Conversión de tasa anual nominal a mensual y plazo de años a meses.
+- Capitalización sin aportes, paso de la recurrencia con aportes al final de cada mes y series mensuales.
+- Valor futuro de los aportes, monto final con y sin aportes y el caso de tasa 0 % (`S = M·n`).
+- Tiempo exacto de duplicación, Regla del 72 y tasa anual y mensual necesarias para duplicar.
+- Validación de parámetros según `LIMITES`, simulación completa con resumen y filas mensuales, y extracción de filas anuales.
+
+Las funciones son puras, trabajan con tasas decimales y montos sin redondear. Las entradas inválidas lanzan `RangeError` con el nombre del parámetro; las series y saldos se limitan al plazo máximo del proyecto (40 años / 480 meses). `tiempoDuplicacion(0)` y `regla72(0)` devuelven `Infinity`.
+
+**Verificación:** con Node.js 26.14.0, `npm test` terminó con **32 casos: 32 OK · 0 FALLA · 0 PENDIENTE · 0 ERROR**. El Caso D entregó un monto final de `$9.411.123,47`, total aportado de `$7.000.000` e interés generado de `$2.411.123,47`; la forma cerrada y la recurrencia difieren en menos de un centavo.
+
+**Insumos para el video de la semana 5:** para el Caso D, los aportes mensuales suman `$6.000.000`; al agregar el capital inicial de `$1.000.000`, el total aportado es `$7.000.000`. El monto final es `$9.411.123,47`, por lo que el interés generado es `$2.411.123,47`. Usar la presentación vigente [`docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`](docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx) (la de la Etapa 2 se retiró el 2026-12-04). La grabación y la verificación conjunta con Maximiliano/Camilo siguen pendientes.
 
 ## 9. Referencias
 
