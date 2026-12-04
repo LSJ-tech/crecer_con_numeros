@@ -178,6 +178,7 @@ HTML5 + CSS3 + JavaScript puro con **ES Modules** (`<script type="module">`), si
 ```text
 crecer_con_numeros/
 ├── index.html                  # Estructura semántica y contrato DOM          · Camilo
+├── favicon.svg                 # Ícono de la pestaña                           · Camilo
 ├── css/
 │   ├── styles.css              # Tokens (variables) y estilos                 · Camilo
 │   └── fonts/                  # Fuente Inter (woff2) y su licencia OFL       · Camilo
@@ -273,6 +274,7 @@ Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reprodu
 | `#form-parametros` | Formulario de parámetros | uiController |
 | `input[type="range"][data-param="P\|r\|M\|t"]` | Sliders | uiController |
 | `input[type="number"][data-param="P\|r\|M\|t"]` | Campos numéricos sincronizados | uiController |
+| `[data-formato="P\|M"]` | `<output>` (aria-hidden) con el monto en pesos con puntos de miles bajo el campo numérico | uiController |
 | `#btn-restablecer` | Vuelve a `PARAMETROS_INICIALES` | uiController |
 | `[data-output="<campo de ResumenSimulacion>"]` | Valores de las tarjetas | uiController |
 | `#anuncio-resultados` | Anuncio breve para lectores de pantalla (`aria-live="polite"`, A-10) | uiController |

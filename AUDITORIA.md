@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-12-04 · Logan: entrega `v1.0.0` en `main` y publicada en GitHub Pages; presentación de la Etapa 3 actualizada (A-27 sigue parcial) y retirada la de la Etapa 2 |
+| **Última actualización** | 2026-12-04 · Logan: mejoras de frontend (A-28); entrega `v1.0.0` en `main` y publicada en GitHub Pages; presentación de la Etapa 3 actualizada (A-27 sigue parcial) y retirada la de la Etapa 2 |
 | **Versión auditada** | `v0.1.0` (desarrollo en `dev`; motor implementado y validado localmente) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -90,6 +90,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 | A-25 | 🟡 | Docs | Etapa 2: la cursiva de las fuentes estaba guardada con un formato inválido de Word | Logan | ✅ Resuelto · 2026-11-20 |
 | A-26 | 🟡 | Accesibilidad | SonarCloud: el `canvas` del gráfico y el contenedor de la tabla usan atributos ARIA que marca como *code smell* | Camilo + Logan | 🟨 Parcial |
 | A-27 | 🔴 | Docs | Etapa 3: el enunciado exige 11 diapositivas en orden fijo y la presentación de la Etapa 2 no las cubría | Logan + Los 4 | 🟨 Parcial |
+| A-28 | 🟡 | UI | Revisión del frontend: tabla anual con filas ocultas, montos sin separador de miles al escribir, controles táctiles chicos, eje del gráfico recargado y sin favicon ni metadatos | Camilo (cambios hechos por Logan) | ✅ Resuelto · 2026-12-04 |
 
 ## 4. Detalle de cada hallazgo
 
@@ -352,6 +353,25 @@ Primer análisis de [SonarCloud](https://sonarcloud.io/project/overview?id=LSJ-t
   - **Portada:** la sección quedó como «MVFM01». Si AAI muestra un sufijo, hay que corregirla.
 - **Nota:** la referencia de la malla de INACAP está solo en la presentación. README §9 y `content.js` no la llevan, porque no forma parte del producto.
 
+### A-28 · Revisión del frontend: mejoras de uso y accesibilidad 🟡 · ✅ Resuelto · 2026-12-04
+
+- **Evidencia:** revisión con Chromium (1440 px, 390 px y modo oscuro), sin errores de consola ni desborde horizontal. Se encontró:
+  - **Tabla anual:** el área con scroll medía 448 px (`max-height: 28rem`) y el contenido 513 px, así que las filas «Año 9» y «Año 10» (la del resultado final) quedaban ocultas bajo el scroll.
+  - **Campos de capital y aporte:** `<input type="number">` muestra `1000000` sin puntos de miles; es difícil de leer y fácil de equivocarse en un cero.
+  - **Zonas táctiles:** la zona de toque de cada slider medía 8 px de alto y los «¿Qué significa?» 22 px (el mínimo recomendado es 24 px, y 44 px en móvil).
+  - **Gráfico:** las marcas del eje Y mostraban el monto completo («$10.000.000») y chocaban con la leyenda.
+  - **Cabecera:** faltaban favicon, `theme-color` y metadatos Open Graph; el CSS y `main.js` no llevaban versión (caché de GitHub Pages, `max-age=600`).
+  - **Tabla:** el selector de vista listaba «Mensual» antes de «Resumen anual», que es la vista predeterminada.
+- **Solución (2026-12-04, Logan con Claude Sonnet 5.5, en archivos de Camilo; a él se le avisa):**
+  - `styles.css`: `max-height` de la tabla a `34rem` (los 10 años del ejemplo caben enteros; plazos mayores hacen scroll); slider de 44 px de alto con pista visible de 8 px (WebKit y Firefox); `summary` con `min-height: 2.75rem`; estilo del monto formateado.
+  - `index.html`: `<output class="control__formato" data-formato="P|M" aria-hidden="true">` bajo los campos de capital y aporte; radios con «Resumen anual» primero; `favicon.svg` (nuevo), `theme-color`, `og:*` y `?v=1.1` en `styles.css` y `main.js`.
+  - `uiController.js`: `actualizarFormato()` muestra «$1.000.000» en vivo mientras se escribe; nueva `formatearCLPCompacto()` («$10 M», «$500 mil») para el eje del gráfico.
+  - `chartManager.js` / `main.js`: `crearGrafico` recibe un 4.º parámetro opcional `formatearEje` y la leyenda gana aire sobre el eje.
+  - Los campos siguen siendo `type="number"`: el contrato DOM (§4.5) y el motor no cambian. `npm test`: 32 casos OK.
+- **Se probó y se descartó:** dejar el panel «Parámetros» fijo (`position: sticky`). Con la grilla actual se monta sobre «Dos modelos» y la tabla al hacer scroll (medido: queda a 16 px del borde hasta el final de la página), tal como advierte el comentario de `styles.css`. Seguir sin sticky.
+- **Pendiente (opcional):** botón manual claro/oscuro y color verde para «Interés generado». No se hicieron porque agregan textos y estados nuevos; conviene decidirlos con Camilo.
+- **Nota para el equipo:** el `?v=1.1` solo fuerza la descarga del CSS y de `main.js`; los demás módulos de `js/` siguen cacheados 10 minutos. Si se cambia el CSS o un módulo, hay que subir el número.
+
 ## 5. Tareas por integrante (en orden de prioridad)
 
 Cada integrante trabaja su lista **de arriba hacia abajo**. Cuando termina una tarea, la marca en el **mismo commit** en que la entrega: cambia `- [ ]` por `- [x]` y agrega al final `✅ AAAA-MM-DD`. GitHub muestra esas casillas como ✔. Si la tarea cierra un hallazgo, también se actualiza su estado en §3.
@@ -531,3 +551,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | El equipo aprobó la carta Gantt (diapositiva 4), el mapa TFL (diapositiva 10) y el reparto de las notas del orador de la presentación de la Etapa 3, según Logan. Se marca ✅ la tarea de los 4 de §5 y A-27 queda con menos pendientes: borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10, unificar los años de P2 en la diapositiva 5, la prueba cruzada final y grabar el video. | `docs` |
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | Según Logan, los 4 hicieron la prueba cruzada final (cada uno ejecutó y explicó el producto completo); se marca ✅ la tarea de §5 y la casilla del README §8. En A-27 solo quedan borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10, unificar los años de P2 en la diapositiva 5 y grabar el video. | `docs` |
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`: se borran las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10 (Gantt y mapa TFL aprobados por el equipo). Las notas de la diapositiva 5 mencionan los $2.113.704 a 15 años como punto intermedio de P2, que se mantiene en 5, 10 y 20 años como en las Tablas 1 y 2. Se comprueba que el archivo abre en PowerPoint con sus 11 diapositivas. A-27 solo espera la grabación del video. | `docs` |
+| 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | **Mejoras de frontend (A-28)** en archivos de Camilo, por pedido de Logan: tabla anual completa (`max-height` 34rem), monto con puntos de miles bajo los campos de capital y aporte, sliders y desplegables con zona táctil de 44 px, eje del gráfico abreviado («$10 M») con más aire bajo la leyenda, `favicon.svg`, `theme-color` y metadatos Open Graph, `?v=1.1` en CSS y `main.js`, y «Resumen anual» primero en el selector de vista. Se probó y se descartó un panel «Parámetros» fijo (se monta sobre las secciones de abajo). `npm test`: 32 OK; sin errores de consola a 1440 y 390 px ni en modo oscuro. | `ui`, `chart`, `docs` |

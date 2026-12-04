@@ -4,6 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Calculadora web gratuita de crecimiento de capitales: interés compuesto mensual, aportes, tiempo de duplicación y Regla del 72.">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:title" content="Crecer con números · Calculadora de crecimiento de capitales">
+  <meta property="og:description" content="Simula cuánto crece tu dinero con interés compuesto mensual y aportes, y cuánto tarda en duplicarse.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>Crecer con números · Calculadora de crecimiento de capitales</title>
   <!-- Responsable: Camilo Sepúlveda — ámbitos ui y chart (push directo a dev) -->
   <!-- Contrato DOM: data-param, data-output, data-content y data-content-lista (README §4.5).
@@ -12,12 +18,12 @@
 
   <!-- Fuente Inter incluida en el repo (css/fonts, licencia OFL): sin servidores externos ni SRI pendiente. -->
   <link rel="preload" href="css/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=1.1">
 
   <!-- Chart.js (script clásico, expone window.Chart). `defer` garantiza que cargue antes que main.js. -->
   <!-- integrity (SRI): SHA-384 de chart.umd.js 4.4.1 (AUDITORIA · A-11). Si cambia la versión, recalcular el hash. -->
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=1.1"></script>
 </head>
 <body>
   <a class="skip-link" href="#simulador">Saltar al simulador</a>
@@ -54,6 +60,7 @@
             <span class="control__unidad" aria-hidden="true">$</span>
             <input id="p-numero" type="number" data-param="P" min="0" max="100000000" step="10000" value="1000000" inputmode="numeric" aria-describedby="ayuda-p">
           </div>
+          <output class="control__formato" data-formato="P" aria-hidden="true"></output>
           <input id="p-rango" type="range" data-param="P" min="0" max="100000000" step="10000" value="1000000" aria-label="Capital inicial, control deslizante" aria-describedby="ayuda-p">
           <p id="ayuda-p" class="control__ayuda" data-content="parametros.P.ayuda"></p>
         </div>
@@ -74,6 +81,7 @@
             <span class="control__unidad" aria-hidden="true">$</span>
             <input id="m-numero" type="number" data-param="M" min="0" max="2000000" step="5000" value="50000" inputmode="numeric" aria-describedby="ayuda-m">
           </div>
+          <output class="control__formato" data-formato="M" aria-hidden="true"></output>
           <input id="m-rango" type="range" data-param="M" min="0" max="2000000" step="5000" value="50000" aria-label="Aporte mensual, control deslizante" aria-describedby="ayuda-m">
           <p id="ayuda-m" class="control__ayuda" data-content="parametros.M.ayuda"></p>
         </div>
@@ -245,8 +253,8 @@
       <fieldset class="tabla__modo">
         <legend data-content="tabla.vista">Vista</legend>
         <!-- A-15: la vista anual es la predeterminada (main.js la vuelve a marcar al iniciar). -->
-        <label><input type="radio" name="modo-tabla" value="mensual"> <span data-content="tabla.modoMensual">Mensual</span></label>
         <label><input type="radio" name="modo-tabla" value="anual" checked> <span data-content="tabla.modoAnual">Resumen anual</span></label>
+        <label><input type="radio" name="modo-tabla" value="mensual"> <span data-content="tabla.modoMensual">Mensual</span></label>
       </fieldset>
 
       <!-- A-26: section en vez de un div con rol de región. El tabindex se mantiene porque el
