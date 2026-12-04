@@ -99,8 +99,11 @@
   /* Breakpoints de referencia (no se pueden usar variables en @media): 40rem · 64rem */
 }
 
+/* Tema oscuro. Dos reglas con los MISMOS valores (si cambia uno, cambiar el otro):
+   1) automático, cuando el sistema está en oscuro y la persona no eligió «claro»;
+   2) manual, cuando el botón de la portada fijó data-tema="oscuro" en <html>. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     --color-fondo: #0b1220;
     --color-superficie: #111a2e;
     --color-superficie-suave: #16213a;
@@ -127,6 +130,39 @@
     --sombra: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
     --sombra-elevada: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.35);
   }
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --color-fondo: #0b1220;
+  --color-superficie: #111a2e;
+  --color-superficie-suave: #16213a;
+  --color-texto: #e5e9f0;
+  --color-texto-suave: #9aa6b8;
+  --color-borde: #24324d;
+  --color-acento: #34d399;
+  --color-acento-suave: #10372c;
+  --color-acento-texto: #052e1f;
+  --color-foco: #60a5fa;
+  --color-error: #f87171;
+  --color-error-fondo: #3b1418;
+  --color-aviso-fondo: #2a2110;
+  --color-aviso-borde: #f59e0b;
+  --color-aviso-texto: #fcd34d;
+  --color-pista: #24324d;
+  /* Series del gráfico en oscuro: tonos validados sobre --color-superficie (banda de luminosidad,
+     separación para daltonismo y contraste ≥ 3:1). Los textos usan los tokens *-texto, más claros. */
+  --color-serie-sin-aportes: #3b82f6;
+  --color-serie-con-aportes: #10b981;
+  --color-sin-aportes-texto: #93c5fd;
+  --color-con-aportes-texto: #6ee7b7;
+  --degradado-portada: linear-gradient(120deg, #0a1a3a 0%, #13306e 50%, #065f46 100%);
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+  --sombra-elevada: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.35);
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
 }
 
 /* ───────────────────────── 2. Base ───────────────────────── */
@@ -236,10 +272,52 @@ details[open] > summary::before {
 
 /* ───────────────────────── 3. Layout ───────────────────────── */
 .site-header {
-  padding-block: var(--espacio-12) calc(var(--solape-portada) + var(--espacio-8));
+  padding-block: var(--espacio-4) calc(var(--solape-portada) + var(--espacio-8));
   padding-inline: max(var(--gutter), (100% - var(--ancho-max)) / 2 + var(--gutter));
   background: var(--degradado-portada);
   color: var(--color-sobre-degradado);
+}
+
+.site-header__barra {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--espacio-6);
+}
+
+/* Botón de tema: píldora translúcida sobre la portada; aria-pressed marca el modo oscuro. */
+.boton-tema {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: 2.75rem; /* zona táctil de 44 px */
+  padding: var(--espacio-2) var(--espacio-4);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--color-sobre-degradado);
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: var(--radio-pildora);
+  cursor: pointer;
+  transition: background var(--transicion);
+}
+
+.boton-tema:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+
+.boton-tema[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.boton-tema svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .site-header h1 {
@@ -630,6 +708,10 @@ details[open] > summary::before {
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+[data-output="interesGenerado"] {
+  color: var(--color-con-aportes-texto); /* el interés es la ganancia: mismo verde que «Con aportes» */
 }
 
 .tarjeta__comparacion dd {

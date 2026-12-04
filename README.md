@@ -13,7 +13,7 @@
 >
 > **Auditoría y tareas:** el estado del proyecto, los hallazgos abiertos y las tareas de cada integrante por prioridad están en **[AUDITORIA.md](AUDITORIA.md)**.
 >
-> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas. Desde `v1.0.0` (2026-12-04) es la calculadora completa y `v1.1.0` (2026-12-04) suma las mejoras de usabilidad del frontend (A-28); los cambios posteriores en `dev` se ven en local hasta la próxima entrega (ver §6).
+> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas. Desde `v1.0.0` (2026-12-04) es la calculadora completa `v1.1.0` suma las mejoras de usabilidad del frontend (A-28) y `v1.2.0` (2026-12-04), el modo oscuro manual; los cambios posteriores en `dev` se ven en local hasta la próxima entrega (ver §6).
 
 Proyecto de la asignatura **MVFM01** de Ingeniería en Informática en **INACAP**, con la docente **Giselle Mora Ocares**.
 
@@ -276,6 +276,7 @@ Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reprodu
 | `input[type="number"][data-param="P\|r\|M\|t"]` | Campos numéricos sincronizados | uiController |
 | `[data-formato="P\|M"]` | `<output>` (aria-hidden) con el monto en pesos con puntos de miles bajo el campo numérico | uiController |
 | `#btn-restablecer` | Vuelve a `PARAMETROS_INICIALES` | uiController |
+| `#btn-tema` | Botón «Modo oscuro» (`aria-pressed`): fija `data-tema="claro\|oscuro"` en `<html>` y lo guarda en `localStorage` (`crecer-tema`); sin elección manda el tema del sistema | uiController + chartManager |
 | `[data-output="<campo de ResumenSimulacion>"]` | Valores de las tarjetas | uiController |
 | `#anuncio-resultados` | Anuncio breve para lectores de pantalla (`aria-live="polite"`, A-10) | uiController |
 | `#grafico-saldos` | `<canvas>` del gráfico | chartManager |
