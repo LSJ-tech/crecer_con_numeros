@@ -193,7 +193,7 @@ crecer_con_numeros/
 │   ├── validationCases.js      # Casos A–E (Etapa 2) + casos borde            · Maximiliano
 │   ├── test.html               # Ejecutor en el navegador                     · Maximiliano
 │   └── run.js                  # Ejecutor en Node (npm test)                  · Maximiliano
-├── docs/                       # Tablas (E1, E2) y presentaciones (E2, E3)    · Logan
+├── docs/                       # Tablas (E1, E2) y presentación (E3)           · Logan
 ├── .github/
 │   ├── workflows/pruebas.yml   # CI: npm test en cada PR y push a dev/main     · Los 4
 │   ├── copilot-instructions.md # Instrucciones para GitHub Copilot           · Los 4
@@ -408,7 +408,7 @@ Las funciones son puras, trabajan con tasas decimales y montos sin redondear. La
 
 **Verificación:** con Node.js 26.14.0, `npm test` terminó con **32 casos: 32 OK · 0 FALLA · 0 PENDIENTE · 0 ERROR**. El Caso D entregó un monto final de `$9.411.123,47`, total aportado de `$7.000.000` e interés generado de `$2.411.123,47`; la forma cerrada y la recurrencia difieren en menos de un centavo.
 
-**Insumos para el video de la semana 5:** para el Caso D, los aportes mensuales suman `$6.000.000`; al agregar el capital inicial de `$1.000.000`, el total aportado es `$7.000.000`. El monto final es `$9.411.123,47`, por lo que el interés generado es `$2.411.123,47`. Usar la presentación corregida [`docs/Presentacion_Crecer_con_numeros.pptx`](docs/Presentacion_Crecer_con_numeros.pptx). La grabación y la verificación conjunta con Maximiliano/Camilo siguen pendientes.
+**Insumos para el video de la semana 5:** para el Caso D, los aportes mensuales suman `$6.000.000`; al agregar el capital inicial de `$1.000.000`, el total aportado es `$7.000.000`. El monto final es `$9.411.123,47`, por lo que el interés generado es `$2.411.123,47`. Usar la presentación vigente [`docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`](docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx) (la de la Etapa 2 se retiró el 2026-12-04). La grabación y la verificación conjunta con Maximiliano/Camilo siguen pendientes.
 
 ## 9. Referencias
 
