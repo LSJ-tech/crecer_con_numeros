@@ -25,6 +25,7 @@ export const CONTENIDO = Object.freeze({
   sitio: {
     titulo: 'Crecer con números',
     subtitulo: 'Calculadora web de crecimiento de capitales',
+    tema: 'Modo oscuro',
     pie:
       'Logan Silva, Camilo Sepúlveda, Gianni Antonietti y Maximiliano Montoya · MVFM01, Ingeniería en Informática, INACAP · 2026. ' +
       'Proyecto académico con fines educativos: los resultados son simulaciones y no constituyen asesoría financiera.',

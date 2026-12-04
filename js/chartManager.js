@@ -318,6 +318,11 @@ export function crearGrafico(canvas, etiquetas, formatearMonto, formatearEje = f
       aplicarColores();
       grafico?.update('none');
     });
+    // Tema elegido con el botón de la portada (data-tema en <html>): releer colores y redibujar.
+    new MutationObserver(() => {
+      aplicarColores();
+      grafico?.update('none');
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
     // La fuente Inter puede terminar de cargar después del primer dibujo: redibujar con ella.
     void document.fonts?.ready.then(() => grafico?.update('none'));
   }

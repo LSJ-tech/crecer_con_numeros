@@ -35,6 +35,7 @@ export const SELECTORES = Object.freeze({
   numero: (/** @type {keyof Parametros} */ p) => `input[type="number"][data-param="${p}"]`,
   modoTabla: 'input[name="modo-tabla"]',
   restablecer: '#btn-restablecer',
+  botonTema: '#btn-tema',
   formato: (/** @type {keyof Parametros} */ p) => `[data-formato="${p}"]`,
   salida: (/** @type {string} */ campo) => `[data-output="${campo}"]`,
   salidas: '[data-output]',
@@ -166,6 +167,7 @@ function notificarCambioParametros() {
  */
 export function inicializarUI(manejadores) {
   manejadoresUI = manejadores;
+  inicializarTema();
   aplicarLimites();
   establecerParametros(PARAMETROS_INICIALES);
 
@@ -217,6 +219,46 @@ export function inicializarUI(manejadores) {
       }
     });
   }
+}
+
+/** Clave de localStorage donde se guarda el tema elegido ('claro' | 'oscuro'). */
+const CLAVE_TEMA = 'crecer-tema';
+
+/**
+ * Tema que se está viendo: el elegido con el botón (data-tema en <html>) o, si no hay,
+ * el del sistema.
+ * @returns {'claro' | 'oscuro'}
+ */
+function temaVigente() {
+  const elegido = document.documentElement.dataset.tema;
+  if (elegido === 'claro' || elegido === 'oscuro') return elegido;
+  return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+}
+
+/**
+ * Botón «Modo oscuro» (aria-pressed): alterna entre claro y oscuro, guarda la elección en
+ * localStorage y fija data-tema en <html>; styles.css y chartManager reaccionan a ese atributo.
+ * Mientras no se elija, el botón sigue el tema del sistema. El tema guardado se aplica antes
+ * de pintar con el script de index.html, para evitar el parpadeo.
+ * @returns {void}
+ */
+function inicializarTema() {
+  const boton = document.querySelector(SELECTORES.botonTema);
+  if (!boton) return;
+  const sincronizar = () => boton.setAttribute('aria-pressed', String(temaVigente() === 'oscuro'));
+  sincronizar();
+
+  boton.addEventListener('click', () => {
+    const nuevo = temaVigente() === 'oscuro' ? 'claro' : 'oscuro';
+    document.documentElement.dataset.tema = nuevo;
+    try {
+      localStorage.setItem(CLAVE_TEMA, nuevo);
+    } catch {
+      /* almacenamiento bloqueado: el cambio vale solo para esta visita */
+    }
+    sincronizar();
+  });
+  globalThis.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', sincronizar);
 }
 
 /**

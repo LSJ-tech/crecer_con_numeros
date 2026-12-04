@@ -10,6 +10,13 @@
   <meta property="og:title" content="Crecer con números · Calculadora de crecimiento de capitales">
   <meta property="og:description" content="Simula cuánto crece tu dinero con interés compuesto mensual y aportes, y cuánto tarda en duplicarse.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- Tema elegido antes de pintar (sin parpadeo). Solo acepta "claro" u "oscuro"; si no hay nada, manda el sistema. -->
+  <script>
+    try {
+      const tema = localStorage.getItem('crecer-tema');
+      if (tema === 'claro' || tema === 'oscuro') document.documentElement.dataset.tema = tema;
+    } catch { /* almacenamiento bloqueado: se usa el tema del sistema */ }
+  </script>
   <title>Crecer con números · Calculadora de crecimiento de capitales</title>
   <!-- Responsable: Camilo Sepúlveda — ámbitos ui y chart (push directo a dev) -->
   <!-- Contrato DOM: data-param, data-output, data-content y data-content-lista (README §4.5).
@@ -18,17 +25,23 @@
 
   <!-- Fuente Inter incluida en el repo (css/fonts, licencia OFL): sin servidores externos ni SRI pendiente. -->
   <link rel="preload" href="css/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=1.1">
+  <link rel="stylesheet" href="css/styles.css?v=1.2">
 
   <!-- Chart.js (script clásico, expone window.Chart). `defer` garantiza que cargue antes que main.js. -->
   <!-- integrity (SRI): SHA-384 de chart.umd.js 4.4.1 (AUDITORIA · A-11). Si cambia la versión, recalcular el hash. -->
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
-  <script type="module" src="js/main.js?v=1.1"></script>
+  <script type="module" src="js/main.js?v=1.2"></script>
 </head>
 <body>
   <a class="skip-link" href="#simulador">Saltar al simulador</a>
 
   <header class="site-header">
+    <div class="site-header__barra">
+      <button id="btn-tema" class="boton-tema" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span data-content="sitio.tema">Modo oscuro</span>
+      </button>
+    </div>
     <h1 data-content="sitio.titulo">Crecer con números</h1>
     <p class="site-header__subtitle" data-content="sitio.subtitulo">Calculadora web de crecimiento de capitales</p>
   </header>

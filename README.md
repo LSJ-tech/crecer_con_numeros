@@ -276,6 +276,7 @@ Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reprodu
 | `input[type="number"][data-param="P\|r\|M\|t"]` | Campos numéricos sincronizados | uiController |
 | `[data-formato="P\|M"]` | `<output>` (aria-hidden) con el monto en pesos con puntos de miles bajo el campo numérico | uiController |
 | `#btn-restablecer` | Vuelve a `PARAMETROS_INICIALES` | uiController |
+| `#btn-tema` | Botón «Modo oscuro» (`aria-pressed`): fija `data-tema="claro\|oscuro"` en `<html>` y lo guarda en `localStorage` (`crecer-tema`); sin elección manda el tema del sistema | uiController + chartManager |
 | `[data-output="<campo de ResumenSimulacion>"]` | Valores de las tarjetas | uiController |
 | `#anuncio-resultados` | Anuncio breve para lectores de pantalla (`aria-live="polite"`, A-10) | uiController |
 | `#grafico-saldos` | `<canvas>` del gráfico | chartManager |
