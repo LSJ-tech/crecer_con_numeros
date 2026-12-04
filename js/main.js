@@ -25,6 +25,7 @@ import {
   renderizarComandosGeoGebra,
   mostrarError,
   formatearCLP,
+  formatearCLPCompacto,
 } from './uiController.js';
 import { crearGrafico, actualizarGrafico, generarComandosGeoGebra } from './chartManager.js';
 import { CONTENIDO, obtenerTexto } from './content.js';
@@ -117,6 +118,7 @@ function iniciar() {
       /** @type {HTMLCanvasElement} */ (document.querySelector('#grafico-saldos')),
       CONTENIDO.grafico,
       formatearCLP,
+      formatearCLPCompacto,
     );
   } catch (error) {
     estado.avisoPermanente = AVISO_SIN_GRAFICO;

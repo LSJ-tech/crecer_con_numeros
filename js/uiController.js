@@ -35,6 +35,7 @@ export const SELECTORES = Object.freeze({
   numero: (/** @type {keyof Parametros} */ p) => `input[type="number"][data-param="${p}"]`,
   modoTabla: 'input[name="modo-tabla"]',
   restablecer: '#btn-restablecer',
+  formato: (/** @type {keyof Parametros} */ p) => `[data-formato="${p}"]`,
   salida: (/** @type {string} */ campo) => `[data-output="${campo}"]`,
   salidas: '[data-output]',
   anuncio: '#anuncio-resultados',
@@ -114,6 +115,21 @@ function textoAccesible(param, valor) {
 }
 
 /**
+ * Muestra el monto con separador de miles («$1.000.000») bajo el campo numérico de P y M.
+ * Un `<input type="number">` no puede mostrar puntos de miles; este texto de apoyo hace
+ * legible la cifra mientras se escribe. Es solo presentación (aria-hidden): no cambia ningún valor.
+ *
+ * @param {keyof Parametros} param
+ * @returns {void}
+ */
+function actualizarFormato(param) {
+  const salida = document.querySelector(SELECTORES.formato(param));
+  if (!salida) return;
+  const valor = controlesDe(param).numero.valueAsNumber;
+  salida.textContent = Number.isFinite(valor) ? formatearCLP(aUnidadMotor(param, valor)) : '';
+}
+
+/**
  * Actualiza la variable CSS --progreso (0 % a 100 %) con la que styles.css pinta
  * el tramo recorrido del slider. Solo es presentación: no cambia ningún valor.
  *
@@ -164,9 +180,19 @@ export function inicializarUI(manejadores) {
     if (!param || !(param in LIMITES)) return;
 
     controlesDe(param).numero.value = control.value;
+    actualizarFormato(param);
     control.setAttribute('aria-valuetext', textoAccesible(param, aUnidadMotor(param, control.valueAsNumber)));
     actualizarRelleno(control);
     notificarCambioParametros();
+  });
+
+  // Al escribir en un campo numérico solo se refresca el monto formateado; el cálculo
+  // espera al evento `change` (al salir del campo o con Enter).
+  formulario.addEventListener('input', (evento) => {
+    const control = evento.target;
+    if (!(control instanceof HTMLInputElement) || control.type !== 'number') return;
+    const param = /** @type {keyof Parametros | undefined} */ (control.dataset.param);
+    if (param && param in LIMITES) actualizarFormato(param);
   });
 
   formulario.addEventListener('change', (evento) => {
@@ -245,6 +271,7 @@ export function establecerParametros(parametros) {
     rango.value = valorUI;
     rango.setAttribute('aria-valuetext', textoAccesible(param, parametros[param]));
     actualizarRelleno(rango);
+    actualizarFormato(param);
   }
 }
 
@@ -507,6 +534,21 @@ function formateador(tipo, decimales) {
 export function formatearCLP(valor, decimales = 0) {
   if (!Number.isFinite(valor)) return '—';
   return formateador('moneda', decimales).format(valor);
+}
+
+/**
+ * Formatea un monto en forma abreviada para el eje del gráfico, donde el espacio es poco.
+ *
+ * @param {number} valor Monto en CLP.
+ * @returns {string} Ej.: 10000000 → '$10 M'; 2500000 → '$2,5 M'; 500000 → '$500 mil'; 0 → '$0'. '—' si no es finito.
+ */
+export function formatearCLPCompacto(valor) {
+  if (!Number.isFinite(valor)) return '—';
+  const numero = (/** @type {number} */ n) => formateador('numero', Number.isInteger(n) ? 0 : 1).format(n);
+  const abs = Math.abs(valor);
+  if (abs >= 1e6) return `$${numero(valor / 1e6)}${ESPACIO_FIJO}M`;
+  if (abs >= 1e3) return `$${numero(valor / 1e3)}${ESPACIO_FIJO}mil`;
+  return formatearCLP(valor);
 }
 
 /**

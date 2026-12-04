@@ -13,7 +13,7 @@
 >
 > **Auditoría y tareas:** el estado del proyecto, los hallazgos abiertos y las tareas de cada integrante por prioridad están en **[AUDITORIA.md](AUDITORIA.md)**.
 >
-> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas; mientras tanto se ve el andamiaje, sin cálculos (ver §6).
+> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas. Desde `v1.0.0` (2026-12-04) es la calculadora completa y `v1.1.0` (2026-12-04) suma las mejoras de usabilidad del frontend (A-28); los cambios posteriores en `dev` se ven en local hasta la próxima entrega (ver §6).
 
 Proyecto de la asignatura **MVFM01** de Ingeniería en Informática en **INACAP**, con la docente **Giselle Mora Ocares**.
 
@@ -178,6 +178,7 @@ HTML5 + CSS3 + JavaScript puro con **ES Modules** (`<script type="module">`), si
 ```text
 crecer_con_numeros/
 ├── index.html                  # Estructura semántica y contrato DOM          · Camilo
+├── favicon.svg                 # Ícono de la pestaña                           · Camilo
 ├── css/
 │   ├── styles.css              # Tokens (variables) y estilos                 · Camilo
 │   └── fonts/                  # Fuente Inter (woff2) y su licencia OFL       · Camilo
@@ -273,6 +274,7 @@ Constantes: `LIMITES` (rangos de los controles), `PARAMETROS_INICIALES` (reprodu
 | `#form-parametros` | Formulario de parámetros | uiController |
 | `input[type="range"][data-param="P\|r\|M\|t"]` | Sliders | uiController |
 | `input[type="number"][data-param="P\|r\|M\|t"]` | Campos numéricos sincronizados | uiController |
+| `[data-formato="P\|M"]` | `<output>` (aria-hidden) con el monto en pesos con puntos de miles bajo el campo numérico | uiController |
 | `#btn-restablecer` | Vuelve a `PARAMETROS_INICIALES` | uiController |
 | `[data-output="<campo de ResumenSimulacion>"]` | Valores de las tarjetas | uiController |
 | `#anuncio-resultados` | Anuncio breve para lectores de pantalla (`aria-live="polite"`, A-10) | uiController |
@@ -389,10 +391,11 @@ Resumen por entregable. El detalle por persona y prioridad está en [AUDITORIA.m
 - [x] **Maximiliano:** `validator.js` + casos borde (grupo X) → `npm test` y `tests/test.html` operativos.
 - [x] **Logan:** textos de `content.js` (contexto, fórmulas, supuestos, referencias APA) y `obtenerTexto()`.
 - [x] **Logan:** presentación de la Etapa 3 en `docs/` (11 diapositivas y notas del orador).
-- [ ] **Los 4:** Etapa 3 ([A-27](AUDITORIA.md)): confirmar la Gantt, el mapa TFL y el reparto, y grabar el video (8–15 min). La captura de la app ya está en la diapositiva 7 (2026-12-04).
+- [ ] **Los 4:** Etapa 3 ([A-27](AUDITORIA.md)): grabar el video (8–15 min). La captura de la app ya está en la diapositiva 7 y el equipo aprobó la Gantt, el mapa TFL y el reparto (2026-12-04).
 - [x] **Camilo:** controles sincronizados, tarjetas, tabla mensual/anual y gráfico de dos curvas. ✅ 2026-12-01
 - [x] **Camilo + Maximiliano:** verificar ambas curvas contra GeoGebra (Caso D).
-- [ ] **Los 4:** prueba cruzada (cada uno ejecuta y explica el producto completo), pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages.
+- [x] **Los 4:** prueba cruzada (cada uno ejecuta y explica el producto completo). ✅ 2026-12-04
+- [x] **Los 4:** pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages. ✅ 2026-12-04
 
 ### Aporte de Gianni: motor matemático (2026-12-01)
 

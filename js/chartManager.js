@@ -215,11 +215,13 @@ const etiquetasFinales = {
  * @param {HTMLCanvasElement} canvas   Elemento `#grafico-saldos`.
  * @param {EtiquetasGrafico}  etiquetas Textos de ejes y leyenda.
  * @param {(monto: number) => string} formatearMonto Formateador CLP de uiController
- *   (tooltip y eje Y); chartManager no formatea por su cuenta.
+ *   (tooltip); chartManager no formatea por su cuenta.
+ * @param {(monto: number) => string} [formatearEje] Formateador abreviado para las marcas del
+ *   eje Y ('$10 M'). Si falta, el eje usa `formatearMonto`.
  * @returns {void}
  * @throws {TypeError} Si `window.Chart` no existe (el CDN no cargó): main.js muestra un aviso.
  */
-export function crearGrafico(canvas, etiquetas, formatearMonto) {
+export function crearGrafico(canvas, etiquetas, formatearMonto, formatearEje = formatearMonto) {
   const Chart = /** @type {any} */ (globalThis).Chart;
   if (typeof Chart !== 'function') {
     throw new TypeError('Chart.js no está disponible: no se pudo cargar desde el CDN.');
@@ -265,7 +267,7 @@ export function crearGrafico(canvas, etiquetas, formatearMonto) {
       // Margen derecho para los nombres de las curvas, solo si el gráfico es ancho.
       layout: {
         padding: (/** @type {any} */ contexto) => ({
-          top: 4,
+          top: 12,
           right: hayEspacioParaEtiquetas(contexto.chart) ? anchoEtiquetas + 16 : 8,
         }),
       },
@@ -281,7 +283,7 @@ export function crearGrafico(canvas, etiquetas, formatearMonto) {
           ...eje(etiquetas.ejeY),
           beginAtZero: true,
           grace: '5%', // aire sobre la curva más alta
-          ticks: { font: { family: familia, size: 12 }, maxTicksLimit: 6, callback: (valor) => formatearMonto(Number(valor)) },
+          ticks: { font: { family: familia, size: 12 }, maxTicksLimit: 6, callback: (valor) => formatearEje(Number(valor)) },
           border: { display: false },
         },
       },
