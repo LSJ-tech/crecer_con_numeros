@@ -343,10 +343,9 @@ Primer análisis de [SonarCloud](https://sonarcloud.io/project/overview?id=LSJ-t
   - **Diapositiva 7:** ya trae la captura real de la app con el caso D ($9.411.123 con aportes, $7.000.000 aportado, $2.411.123 de interés).
   - **Diapositiva 9:** los títulos de la conclusión siguen los términos de la rúbrica (conclusiones, aprendizajes, reflexiones, dificultades y mejoras).
   - **Notas de la diapositiva 6:** la frase de los $6.000.000 es la correcta (aportes $6.000.000; con el capital inicial, lo aportado es $7.000.000 y el interés $2.411.123,47).
+- **Hecho (2026-12-04, Logan):** se borraron las marcas «[Antes de grabar: confirmar con el grupo…]» de las notas de las diapositivas 4 y 10, porque el equipo aprobó la Gantt, el mapa TFL y el reparto. La pregunta P2 se deja como en las Tablas 1 y 2 (5, 10 y 20 años); los 15 años de las tarjetas de la diapositiva 5 son el punto intermedio de la respuesta de la Tabla 2 (tramos de 5 años), y las notas ahora lo dicen.
 - **Falta:**
-  - **Notas de las diapositivas 4 y 10:** borrar las marcas «[Antes de grabar: confirmar con el grupo…]» una vez confirmadas la Gantt y el mapa, para que nadie las lea en el video.
   - **Diapositiva 7:** la captura no muestra el gráfico ni la tabla, y el paso 4 de «Cómo se usa» habla de la tabla mes a mes. En el video, mostrar la app en vivo con el caso D, incluyendo el gráfico y la tabla.
-  - **Diapositiva 5:** la pregunta P2 dice 5, 10 y 20 años, pero las tarjetas muestran 5, 10, 15 y 20. Unificar.
   - **Diapositiva 4:** confirmar las semanas 6 a 8, los responsables y la marca clase/autónomo de cada tarea. Las semanas 1 a 5 vienen de la bitácora (Tabla 3).
   - **Diapositiva 10:** revisar las asignaturas elegidas y las ideas de cada flecha.
   - **Notas:** confirmar el reparto. Logan presenta las diapositivas 1, 2, 3 y 11; Maximiliano, la 4 y la 10; Gianni, la 5, la 6 y la 8; Camilo, la 7; y los 4, la 9.
@@ -454,9 +453,9 @@ Puede empezar **ya** con HTML y CSS. Conecta `simular()` cuando el motor esté e
 ### Los 4
 
 - [ ] **P1** · Leer `AUDITORIA.md` y `AGENTS.md`, o pedirle a su asistente de IA que los lea antes de trabajar.
-- [ ] **P2** · Etapa 3 (A-27): confirmar en `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx` la carta Gantt (diapositiva 4), el mapa TFL (diapositiva 10) y el reparto de las notas del orador.
-- [ ] **P3** · Etapa 3 (A-27): grabar el video de 8 a 15 minutos en el que aparecen los 4. La captura real de la app en la diapositiva 7 ya está pegada (2026-12-04); antes de grabar, borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10 y unificar los años de P2 en la diapositiva 5.
-- [ ] **P3** · Prueba cruzada final: cada uno ejecuta y explica el producto completo.
+- [x] **P2** · Etapa 3 (A-27): confirmar en `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx` la carta Gantt (diapositiva 4), el mapa TFL (diapositiva 10) y el reparto de las notas del orador. ✅ 2026-12-04 (aprobado por el equipo, según Logan)
+- [ ] **P3** · Etapa 3 (A-27): grabar el video de 8 a 15 minutos en el que aparecen los 4. La captura real de la app en la diapositiva 7 ya está pegada y las notas de las diapositivas 4, 5 y 10 quedaron limpias (2026-12-04).
+- [x] **P3** · Prueba cruzada final: cada uno ejecuta y explica el producto completo. ✅ 2026-12-04 (confirmada por Logan)
 - [x] **P3** · Pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages (CONTRIBUTING §6). ✅ 2026-12-04 (merge `0aeeee7`, CI en verde y sitio publicado con la app completa)
 - [ ] Opcional · Usar el correo privado de GitHub en los commits (A-21).
 
@@ -529,3 +528,6 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | Se retira `docs/Presentacion_Crecer_con_numeros.pptx` (Etapa 2), desactualizada: imágenes ilustrativas en lugar de la app real y tarjetas sin resultados. Queda solo `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`. Las menciones históricas en A-04 y en la tarea del video se anotaron con el cambio; README §8 y la estructura de carpetas apuntan a la presentación vigente. | `docs`, push a `dev` |
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | Se agrega `docs/ABPro_Etapa_3.pdf`: enunciado y rúbrica de la Evaluación Sumativa 3 (Etapa 3), contra los que se revisó la presentación (A-27). Se guarda sin espacios en el nombre, como el resto de `docs/`. | `docs`, push a `dev` |
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | **Entrega `v1.0.0`:** con el acuerdo de los 4, `dev` se fusionó en `main` (`git merge --no-ff`, commit `0aeeee7`) y se subió la etiqueta `v1.0.0`, siguiendo CONTRIBUTING §6. Antes, `npm test` dio 32/32 OK; después, el CI de `main` quedó en verde y GitHub Pages sirve el `styles.css` de 25.903 bytes y el motor (`mathEngine.js`). Se marca la tarea de los 4 «Pasar `dev` a `main`…» (§5). Siguen pendientes la prueba cruzada final, confirmar la Gantt y el mapa TFL, y grabar el video (A-27). | `release`, `docs` |
+| 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | El equipo aprobó la carta Gantt (diapositiva 4), el mapa TFL (diapositiva 10) y el reparto de las notas del orador de la presentación de la Etapa 3, según Logan. Se marca ✅ la tarea de los 4 de §5 y A-27 queda con menos pendientes: borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10, unificar los años de P2 en la diapositiva 5, la prueba cruzada final y grabar el video. | `docs` |
+| 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | Según Logan, los 4 hicieron la prueba cruzada final (cada uno ejecutó y explicó el producto completo); se marca ✅ la tarea de §5 y la casilla del README §8. En A-27 solo quedan borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10, unificar los años de P2 en la diapositiva 5 y grabar el video. | `docs` |
+| 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`: se borran las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10 (Gantt y mapa TFL aprobados por el equipo). Las notas de la diapositiva 5 mencionan los $2.113.704 a 15 años como punto intermedio de P2, que se mantiene en 5, 10 y 20 años como en las Tablas 1 y 2. Se comprueba que el archivo abre en PowerPoint con sus 11 diapositivas. A-27 solo espera la grabación del video. | `docs` |
