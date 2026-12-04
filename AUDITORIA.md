@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-12-01 · Camilo: interfaz completa con el motor real (tarjetas, gráfico de dos curvas y tabla anual/mensual) y accesibilidad (A-10, A-15, A-17 resueltos; A-26 parcial) |
+| **Última actualización** | 2026-12-04 · Logan: presentación de la Etapa 3 actualizada con la captura real de la app, la Gantt con evidencia y las conclusiones según la rúbrica (A-27 sigue parcial) |
 | **Versión auditada** | `v0.1.0` (desarrollo en `dev`; motor implementado y validado localmente) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -337,8 +337,16 @@ Primer análisis de [SonarCloud](https://sonarcloud.io/project/overview?id=LSJ-t
   - Las cifras salen de los casos verificados (§6).
   - El mapa TFL usa la malla oficial de Ingeniería en Informática de INACAP (matrícula 2027), donde Funciones y Matrices está en el semestre 2.
   - La bibliografía, en APA 7, trae las 7 referencias del README y la malla de INACAP.
+- **Avance (2026-12-04, Logan):** se reemplazó `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx` por la versión actualizada. Se revisó contra el enunciado y la rúbrica de la Evaluación Sumativa 3 (11 diapositivas en orden, 7 elementos de identificación en la portada, enlaces activos en las diapositivas 5, 6 y 10 y en la bibliografía):
+  - **Diapositiva 3:** se agregó la descripción breve del proyecto junto al objetivo y las 5 preguntas.
+  - **Diapositiva 4:** la Gantt tiene la columna «Avance / evidencia» con el entregable de cada tarea.
+  - **Diapositiva 7:** ya trae la captura real de la app con el caso D ($9.411.123 con aportes, $7.000.000 aportado, $2.411.123 de interés).
+  - **Diapositiva 9:** los títulos de la conclusión siguen los términos de la rúbrica (conclusiones, aprendizajes, reflexiones, dificultades y mejoras).
+  - **Notas de la diapositiva 6:** la frase de los $6.000.000 es la correcta (aportes $6.000.000; con el capital inicial, lo aportado es $7.000.000 y el interés $2.411.123,47).
 - **Falta:**
-  - **Diapositiva 7:** pegar en el marco punteado la captura real de la app cuando funcione, y borrar el gráfico y el aviso «pegar aquí…». En el video, mostrar la app en vivo con el caso D.
+  - **Notas de las diapositivas 4 y 10:** borrar las marcas «[Antes de grabar: confirmar con el grupo…]» una vez confirmadas la Gantt y el mapa, para que nadie las lea en el video.
+  - **Diapositiva 7:** la captura no muestra el gráfico ni la tabla, y el paso 4 de «Cómo se usa» habla de la tabla mes a mes. En el video, mostrar la app en vivo con el caso D, incluyendo el gráfico y la tabla.
+  - **Diapositiva 5:** la pregunta P2 dice 5, 10 y 20 años, pero las tarjetas muestran 5, 10, 15 y 20. Unificar.
   - **Diapositiva 4:** confirmar las semanas 6 a 8, los responsables y la marca clase/autónomo de cada tarea. Las semanas 1 a 5 vienen de la bitácora (Tabla 3).
   - **Diapositiva 10:** revisar las asignaturas elegidas y las ideas de cada flecha.
   - **Notas:** confirmar el reparto. Logan presenta las diapositivas 1, 2, 3 y 11; Maximiliano, la 4 y la 10; Gianni, la 5, la 6 y la 8; Camilo, la 7; y los 4, la 9.
@@ -429,7 +437,7 @@ Puede empezar **ya** con HTML y CSS. Conecta `simular()` cuando el motor esté e
 
 - [x] **P1** · Crear `dev` como rama de trabajo y configurar el CI (A-02, A-12). ✅ 2026-11-20
 - [ ] **P1** · Trabajar en `dev` con `git pull --rebase` antes de cada push (CONTRIBUTING §2).
-- [ ] **P1** · Confirmar que Maximiliano aceptó la invitación y reenviarla si venció (A-01).
+- [x] **P1** · Confirmar que Maximiliano aceptó la invitación y reenviarla si venció (A-01). ✅ 2026-12-04 (Maximiliano ya tiene commits en `dev`)
 - [x] **P1** · Implementar `obtenerTexto()` en `content.js` (A-22). ✅ 2026-11-20
 - [ ] **P1** · Avisar al equipo de la frase correcta de los $6.000.000 para el video y la defensa (A-05).
 - [x] **P2** · Alinear la presentación y las Tablas de las Etapas 1 y 2 con el producto (A-04, A-05, A-25). ✅ 2026-11-20
@@ -447,7 +455,7 @@ Puede empezar **ya** con HTML y CSS. Conecta `simular()` cuando el motor esté e
 
 - [ ] **P1** · Leer `AUDITORIA.md` y `AGENTS.md`, o pedirle a su asistente de IA que los lea antes de trabajar.
 - [ ] **P2** · Etapa 3 (A-27): confirmar en `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx` la carta Gantt (diapositiva 4), el mapa TFL (diapositiva 10) y el reparto de las notas del orador.
-- [ ] **P3** · Etapa 3 (A-27): pegar la captura real de la app en la diapositiva 7 (Camilo, cuando la app funcione) y grabar el video de 8 a 15 minutos en el que aparecen los 4.
+- [ ] **P3** · Etapa 3 (A-27): grabar el video de 8 a 15 minutos en el que aparecen los 4. La captura real de la app en la diapositiva 7 ya está pegada (2026-12-04); antes de grabar, borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10 y unificar los años de P2 en la diapositiva 5.
 - [ ] **P3** · Prueba cruzada final: cada uno ejecuta y explica el producto completo.
 - [ ] **P3** · Pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages (CONTRIBUTING §6).
 - [ ] Opcional · Usar el correo privado de GitHub en los commits (A-21).
@@ -517,3 +525,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-12-01 | Gianni Antonietti + Copilot | **Motor matemático (A-23):** implementadas las 14 funciones de `js/mathEngine.js`, con validación de rangos, capitalización, recurrencia/valor futuro de aportes, casos de tasa 0 %, logaritmos de duplicación, `simular()` y `resumenAnual()`. README §8 registra los resultados y los datos correctos del Caso D para el video. Comprobado con Node.js 26.14.0: `npm test` → 32 OK · 0 FALLA · 0 PENDIENTE · 0 ERROR. | README §8 |
 | 2026-12-01 | Maximiliano Montoya + Claude (Opus 5.5) | **Verificación de curvas (caso D):** con el motor real de Gianni, la app (Edge) muestra los 4 comandos de GeoGebra sin aviso de error. Un script en Node fuera del repo evaluó `f(x)` y `L = IterationList(…)` tal como los escribe la página, sin usar `mathEngine`: 15/15 comprobaciones OK. Las dos listas traen los meses 0, 12, …, 120; `Length(L)` = 121; cada punto cae sobre su curva (diferencia máxima 0,005 por el redondeo a centavos); `f(120)` = 1.647.009,50 (D1), `L(121)` = 9.411.123,47 (D4), `f(12)` y `f(60)` coinciden con E5 y A1; y `f` y `L` coinciden con `simular()` en los 121 meses (diferencia 9,3e-10). Es una verificación numérica: la prueba pegando los comandos en GeoGebra la hizo Camilo con los mismos valores. `npm test` con el motor real: 32/32 OK. A-01 resuelto (el push de Maximiliano a `dev` funcionó). Casilla «Camilo + Maximiliano» marcada en el README §8; hay que avisarle a Logan. | push a `dev` |
 | 2026-12-01 | Camilo Sepúlveda + Claude (Opus 5.5) | **Interfaz completa con el motor real.** `uiController`: `renderizarResumen` (montos en CLP, años con 1 decimal, tasa anual con 2 y mensual con 3), `renderizarTabla` (`<th scope="row">` «Mes k» / «Año a» y 4 montos por fila) y `establecerModoTabla`. `chartManager`: `crearGrafico`, `actualizarGrafico` y `destruirGrafico`, con un solo eje Y en CLP, eje X en meses con marcas en años enteros, tooltip de los dos saldos con línea guía, leyenda y nombre de cada curva en el margen derecho si el gráfico mide 480 px o más (en el celular basta la leyenda y se oculta el título del eje Y). `main.js` hace los 5 pasos de `recalcular`, y si Chart.js no carga deja un aviso fijo. **Accesibilidad:** A-10 (anuncio acotado en `#anuncio-resultados`), A-15 (vista anual por defecto) y A-17 (colores según el tema) resueltos; A-26 hecho en el código, falta que Logan acepte `S6845` en SonarCloud. Colores oscuros de las series ajustados con el validador de paletas (`#3b82f6`, `#10b981`). Dos comentarios de `index.html` y `uiController.js` que Sonar leía como `TODO` o como código comentado se redactaron de nuevo; el `TODO` de los límites ya estaba cumplido. **Comprobado:** en Edge, 18/18 comprobaciones de interacción (caso D, M = 100.000 → $17.175.237 igual que en Node, anuncio a los 500 ms, 121 y 481 filas en mensual, 41 en anual, r = 0 → «No se duplica», restablecer, M = 0, tooltip del mes 60 igual a la tabla) y 0 mensajes en la consola; claro, oscuro, 390 px sin desborde, y curvas con M = 0 y con 20 % a 40 años sin nombres encimados. En la prueba, `requestAnimationFrame` del iframe se reemplazó por `setTimeout`, porque Edge sin ventana deja de generar cuadros. `npm test` 32/32 OK y GeoGebra 20/20. README §4.5 (selector `#anuncio-resultados`) y §8 actualizados; hay que avisarle a Logan. | push a `dev` |
+| 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | Se reemplaza `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx` por la versión actualizada y se revisa contra el enunciado y la rúbrica de la Etapa 3. Cambios: descripción breve del proyecto en la diapositiva 3, columna «Avance / evidencia» en la Gantt (4), captura real de la app con el caso D (7) y títulos de conclusiones según la rúbrica (9). Se verifica que las notas de la diapositiva 6 traen la frase correcta de los $6.000.000 (A-05). A-27 sigue parcial: faltan borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10, unificar los años de P2 en la diapositiva 5 y grabar el video. | `docs`, push a `dev` |

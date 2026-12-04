@@ -389,7 +389,7 @@ Resumen por entregable. El detalle por persona y prioridad está en [AUDITORIA.m
 - [x] **Maximiliano:** `validator.js` + casos borde (grupo X) → `npm test` y `tests/test.html` operativos.
 - [x] **Logan:** textos de `content.js` (contexto, fórmulas, supuestos, referencias APA) y `obtenerTexto()`.
 - [x] **Logan:** presentación de la Etapa 3 en `docs/` (11 diapositivas y notas del orador).
-- [ ] **Los 4:** Etapa 3 ([A-27](AUDITORIA.md)): confirmar la Gantt, el mapa TFL y el reparto, pegar la captura de la app y grabar el video (8–15 min).
+- [ ] **Los 4:** Etapa 3 ([A-27](AUDITORIA.md)): confirmar la Gantt, el mapa TFL y el reparto, y grabar el video (8–15 min). La captura de la app ya está en la diapositiva 7 (2026-12-04).
 - [x] **Camilo:** controles sincronizados, tarjetas, tabla mensual/anual y gráfico de dos curvas. ✅ 2026-12-01
 - [x] **Camilo + Maximiliano:** verificar ambas curvas contra GeoGebra (Caso D).
 - [ ] **Los 4:** prueba cruzada (cada uno ejecuta y explica el producto completo), pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages.
