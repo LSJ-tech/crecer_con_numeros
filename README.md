@@ -13,7 +13,7 @@
 >
 > **Auditoría y tareas:** el estado del proyecto, los hallazgos abiertos y las tareas de cada integrante por prioridad están en **[AUDITORIA.md](AUDITORIA.md)**.
 >
-> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas. Desde `v1.0.0` (2026-12-04) es la calculadora completa; los cambios posteriores en `dev` se ven en local hasta la próxima entrega (ver §6).
+> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas. Desde `v1.0.0` (2026-12-04) es la calculadora completa y `v1.1.0` (2026-12-04) suma las mejoras de usabilidad del frontend (A-28); los cambios posteriores en `dev` se ven en local hasta la próxima entrega (ver §6).
 
 Proyecto de la asignatura **MVFM01** de Ingeniería en Informática en **INACAP**, con la docente **Giselle Mora Ocares**.
 
