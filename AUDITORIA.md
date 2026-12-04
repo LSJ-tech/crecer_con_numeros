@@ -17,7 +17,7 @@
 | | |
 |---|---|
 | **Auditoría inicial** | 2026-11-20 · Logan Silva con Claude (Opus 5.5) |
-| **Última actualización** | 2026-12-04 · Logan: presentación de la Etapa 3 actualizada con la captura real de la app, la Gantt con evidencia y las conclusiones según la rúbrica (A-27 sigue parcial); se retira la presentación desactualizada de la Etapa 2 |
+| **Última actualización** | 2026-12-04 · Logan: entrega `v1.0.0` en `main` y publicada en GitHub Pages; presentación de la Etapa 3 actualizada (A-27 sigue parcial) y retirada la de la Etapa 2 |
 | **Versión auditada** | `v0.1.0` (desarrollo en `dev`; motor implementado y validado localmente) |
 | **Alcance** | Código (`js/`, `index.html`, `css/`), pruebas (`tests/`), configuración, documentos de `docs/` (Etapas 1 y 2 y presentación) y configuración del repositorio en GitHub |
 
@@ -199,7 +199,7 @@ El andamiaje está bien diseñado: contratos claros, módulos que no se pisan y 
 
 - **Solución propuesta:** activar *Settings → Pages → Deploy from a branch → `main` / `(root)`* y agregar el enlace al README (A-19).
 - **Resuelto (2026-11-20):** el sitio está publicado desde `main` / `(root)` en <https://lsj-tech.github.io/crecer_con_numeros/>, con HTTPS obligatorio. Se comprobó que la página, `css/styles.css` y `js/main.js` responden con 200. El enlace está en el README (encabezado y §6).
-- **Ojo:** `main` todavía tiene el andamiaje, así que el sitio carga pero no calcula. Se actualiza solo cuando se pase `dev` a `main` en la entrega (tarea de los 4 en §5).
+- **Ojo:** `main` todavía tiene el andamiaje, así que el sitio carga pero no calcula. Se actualiza solo cuando se pase `dev` a `main` en la entrega (tarea de los 4 en §5). **Actualización (2026-12-04):** la entrega `v1.0.0` ya está en `main` y el sitio muestra la app completa.
 
 ### A-14 · Detalles de formato con `Intl` 🟡
 
@@ -457,7 +457,7 @@ Puede empezar **ya** con HTML y CSS. Conecta `simular()` cuando el motor esté e
 - [ ] **P2** · Etapa 3 (A-27): confirmar en `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx` la carta Gantt (diapositiva 4), el mapa TFL (diapositiva 10) y el reparto de las notas del orador.
 - [ ] **P3** · Etapa 3 (A-27): grabar el video de 8 a 15 minutos en el que aparecen los 4. La captura real de la app en la diapositiva 7 ya está pegada (2026-12-04); antes de grabar, borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10 y unificar los años de P2 en la diapositiva 5.
 - [ ] **P3** · Prueba cruzada final: cada uno ejecuta y explica el producto completo.
-- [ ] **P3** · Pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages (CONTRIBUTING §6).
+- [x] **P3** · Pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages (CONTRIBUTING §6). ✅ 2026-12-04 (merge `0aeeee7`, CI en verde y sitio publicado con la app completa)
 - [ ] Opcional · Usar el correo privado de GitHub en los commits (A-21).
 
 ## 6. Verificación matemática
@@ -528,3 +528,4 @@ Otros datos de la Etapa 2 también verificados: los incrementos entre intervalos
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | Se reemplaza `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx` por la versión actualizada y se revisa contra el enunciado y la rúbrica de la Etapa 3. Cambios: descripción breve del proyecto en la diapositiva 3, columna «Avance / evidencia» en la Gantt (4), captura real de la app con el caso D (7) y títulos de conclusiones según la rúbrica (9). Se verifica que las notas de la diapositiva 6 traen la frase correcta de los $6.000.000 (A-05). A-27 sigue parcial: faltan borrar las marcas «[Antes de grabar…]» de las notas de las diapositivas 4 y 10, unificar los años de P2 en la diapositiva 5 y grabar el video. | `docs`, push a `dev` |
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | Se retira `docs/Presentacion_Crecer_con_numeros.pptx` (Etapa 2), desactualizada: imágenes ilustrativas en lugar de la app real y tarjetas sin resultados. Queda solo `docs/Presentacion_Etapa_3_Crecer_con_numeros.pptx`. Las menciones históricas en A-04 y en la tarea del video se anotaron con el cambio; README §8 y la estructura de carpetas apuntan a la presentación vigente. | `docs`, push a `dev` |
 | 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | Se agrega `docs/ABPro_Etapa_3.pdf`: enunciado y rúbrica de la Evaluación Sumativa 3 (Etapa 3), contra los que se revisó la presentación (A-27). Se guarda sin espacios en el nombre, como el resto de `docs/`. | `docs`, push a `dev` |
+| 2026-12-04 | Logan Silva + Claude (Sonnet 5.5) | **Entrega `v1.0.0`:** con el acuerdo de los 4, `dev` se fusionó en `main` (`git merge --no-ff`, commit `0aeeee7`) y se subió la etiqueta `v1.0.0`, siguiendo CONTRIBUTING §6. Antes, `npm test` dio 32/32 OK; después, el CI de `main` quedó en verde y GitHub Pages sirve el `styles.css` de 25.903 bytes y el motor (`mathEngine.js`). Se marca la tarea de los 4 «Pasar `dev` a `main`…» (§5). Siguen pendientes la prueba cruzada final, confirmar la Gantt y el mapa TFL, y grabar el video (A-27). | `release`, `docs` |

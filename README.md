@@ -13,7 +13,7 @@
 >
 > **Auditoría y tareas:** el estado del proyecto, los hallazgos abiertos y las tareas de cada integrante por prioridad están en **[AUDITORIA.md](AUDITORIA.md)**.
 >
-> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas; mientras tanto se ve el andamiaje, sin cálculos (ver §6).
+> **Sitio publicado:** **<https://lsj-tech.github.io/crecer_con_numeros/>**. Muestra lo que hay en `main`, que solo cambia en las entregas. Desde `v1.0.0` (2026-12-04) es la calculadora completa; los cambios posteriores en `dev` se ven en local hasta la próxima entrega (ver §6).
 
 Proyecto de la asignatura **MVFM01** de Ingeniería en Informática en **INACAP**, con la docente **Giselle Mora Ocares**.
 
@@ -392,7 +392,8 @@ Resumen por entregable. El detalle por persona y prioridad está en [AUDITORIA.m
 - [ ] **Los 4:** Etapa 3 ([A-27](AUDITORIA.md)): confirmar la Gantt, el mapa TFL y el reparto, y grabar el video (8–15 min). La captura de la app ya está en la diapositiva 7 (2026-12-04).
 - [x] **Camilo:** controles sincronizados, tarjetas, tabla mensual/anual y gráfico de dos curvas. ✅ 2026-12-01
 - [x] **Camilo + Maximiliano:** verificar ambas curvas contra GeoGebra (Caso D).
-- [ ] **Los 4:** prueba cruzada (cada uno ejecuta y explica el producto completo), pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages.
+- [ ] **Los 4:** prueba cruzada (cada uno ejecuta y explica el producto completo).
+- [x] **Los 4:** pasar `dev` a `main`, etiqueta `v1.0.0` y publicación en GitHub Pages. ✅ 2026-12-04
 
 ### Aporte de Gianni: motor matemático (2026-12-01)
 
